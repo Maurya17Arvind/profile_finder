@@ -18,7 +18,7 @@ schema, Alembic migrations, tenant isolation via RLS and the core security primi
 | Argon2id password hashing, JWT/purpose tokens, Fernet (MultiFernet, key rotation) | `backend/app/security/` |
 | Migration 0001 — schema (UUID PKs, FKs, indexes, JSONB) | `backend/migrations/versions/20261203_0001_initial_schema.py` |
 | Migration 0002 — RLS, append-only ledgers, app-role grants | `backend/migrations/versions/20261203_0002_row_level_security.py` |
-| Restricted runtime DB role | `infrastructure/docker/postgres/init.sql` |
+| Restricted runtime DB role | `infrastructure/docker/postgres/init-app-role.sh` |
 
 ## How tenant isolation works
 1. The API connects as `profilefinder_app` (`NOSUPERUSER NOBYPASSRLS`).
