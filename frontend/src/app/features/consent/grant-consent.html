@@ -1,0 +1,159 @@
+<div class="mx-auto max-w-3xl">
+  <a routerLink="/app/consent" class="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+    <svg lucideArrowLeft class="h-4 w-4"></svg> Back to consent
+  </a>
+  <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900">Grant discovery consent</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    ProfileFinder AI only searches official platform APIs and public cross-links, for identifiers you provide. It
+    never uses facial recognition.
+  </p>
+
+  <form class="mt-6 space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <!-- 1. Subject -->
+    <section class="pf-card p-6" aria-labelledby="who-heading">
+      <h2 id="who-heading" class="text-base font-semibold text-slate-900">1. Whose profiles?</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="who-heading">
+        <label
+          class="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-brand-300 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400"
+        >
+          <input type="radio" class="sr-only" formControlName="subject_relationship" value="self" />
+          <svg lucideUser class="mt-0.5 h-5 w-5 shrink-0 text-brand-700"></svg>
+          <span>
+            <span class="block text-sm font-semibold text-slate-900">My own profiles</span>
+            <span class="block text-xs text-slate-600">I am the person whose profiles will be found.</span>
+          </span>
+        </label>
+        <label
+          class="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-brand-300 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400"
+        >
+          <input type="radio" class="sr-only" formControlName="subject_relationship" value="authorized_subject" />
+          <svg lucideUserCheck class="mt-0.5 h-5 w-5 shrink-0 text-brand-700"></svg>
+          <span>
+            <span class="block text-sm font-semibold text-slate-900">Someone who authorised me</span>
+            <span class="block text-xs text-slate-600">e.g. a client or employer who gave explicit permission.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="mt-5">
+        <mat-form-field>
+          <mat-label>{{ relationship() === 'self' ? 'Your full name' : 'Their full name' }}</mat-label>
+          <input matInput formControlName="subject_name" autocomplete="off" maxlength="200" required />
+          <mat-error>Enter a name of at least 2 characters</mat-error>
+        </mat-form-field>
+        @if (relationship() === 'authorized_subject') {
+          <mat-form-field>
+            <mat-label>How did they authorise this search?</mat-label>
+            <textarea matInput formControlName="authorization_reference" rows="2" maxlength="500" required></textarea>
+            <mat-hint>e.g. "Signed authorisation letter dated 1 Dec 2026, kept on file"</mat-hint>
+            <mat-error>Describe the authorisation. It is recorded with the consent.</mat-error>
+          </mat-form-field>
+        }
+      </div>
+    </section>
+
+    <!-- 2. Platforms -->
+    <section class="pf-card p-6" aria-labelledby="platforms-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="platforms-heading" class="text-base font-semibold text-slate-900">2. Which platforms?</h2>
+        <div class="flex gap-1 text-sm">
+          <button type="button" class="rounded px-2 py-1 font-medium text-brand-700 hover:bg-brand-50" (click)="selectAll(true)">Select all</button>
+          <button type="button" class="rounded px-2 py-1 font-medium text-slate-600 hover:bg-slate-100" (click)="selectAll(false)">Clear</button>
+        </div>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">Only these platforms may be searched under this consent.</p>
+      <div class="mt-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3" role="group" aria-labelledby="platforms-heading">
+        @for (p of platforms; track p.id) {
+          @let on = selected().has(p.id);
+          <button
+            type="button"
+            role="checkbox"
+            [attr.aria-checked]="on"
+            (click)="toggle(p.id)"
+            class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition"
+            [class]="on ? 'border-brand-600 bg-brand-50/60 text-slate-900' : 'border-slate-200 text-slate-700 hover:border-brand-300'"
+          >
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold" [class]="p.badge">{{ p.monogram }}</span>
+            <span class="min-w-0 flex-1 truncate font-medium">{{ p.label }}</span>
+            <span class="grid h-4 w-4 shrink-0 place-items-center rounded border" [class]="on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300'">
+              @if (on) { <svg lucideCheck class="h-3 w-3"></svg> }
+            </span>
+          </button>
+        }
+      </div>
+      @if (form.controls.platforms.touched && form.controls.platforms.invalid) {
+        <p class="mt-2 text-xs text-red-700" role="alert">Choose at least one platform.</p>
+      }
+      <p class="mt-3 text-xs text-slate-500">
+        A platform is searched only once its official integration is approved and enabled. Consent alone never
+        bypasses a platform’s rules.
+      </p>
+    </section>
+
+    <!-- 3. Options -->
+    <section class="pf-card p-6" aria-labelledby="options-heading">
+      <h2 id="options-heading" class="text-base font-semibold text-slate-900">3. Options</h2>
+      <div class="mt-4 space-y-5">
+        <div>
+          <mat-slide-toggle formControlName="allow_photo_analysis">Allow an optional photo</mat-slide-toggle>
+          <p class="ml-13 mt-1 text-xs text-slate-500">
+            A photo may be uploaded for upload validation and non-identifying visual checks only. It is never used
+            for facial recognition or identity matching, and it is deleted within hours.
+          </p>
+        </div>
+        <mat-form-field class="!w-72">
+          <mat-label>Consent lasts</mat-label>
+          <mat-select formControlName="expires_in_days">
+            @for (d of durations; track d.days) {
+              <mat-option [value]="d.days">{{ d.label }}</mat-option>
+            }
+          </mat-select>
+          @if (preview(); as p) { <mat-hint>Expires {{ p.expires_at | date: 'd MMM y' }}</mat-hint> }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- 4. Review -->
+    <section class="pf-card p-6" aria-labelledby="review-heading">
+      <h2 id="review-heading" class="text-base font-semibold text-slate-900">4. Review and confirm</h2>
+      <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-live="polite">
+        <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <svg lucideFileText class="h-4 w-4"></svg> Statement that will be recorded
+          @if (previewLoading()) { <mat-spinner diameter="14" /> }
+        </p>
+        @if (preview(); as p) {
+          <p class="mt-2 text-sm leading-6 text-slate-800">{{ p.statement }}</p>
+        } @else {
+          <p class="mt-2 text-sm text-slate-500">Complete steps 1 and 2 to see the exact statement.</p>
+        }
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <mat-checkbox formControlName="confirms_identity_or_authorization">
+          @if (relationship() === 'self') {
+            I confirm I am the person named above and these are my own profiles.
+          } @else {
+            I confirm the person named above has explicitly authorised me to find their profiles.
+          }
+        </mat-checkbox>
+        <mat-checkbox formControlName="confirms_lawful_use">
+          I will use the results lawfully, not to track, harass or profile anyone.
+        </mat-checkbox>
+        @if ((form.controls.confirms_identity_or_authorization.touched && form.controls.confirms_identity_or_authorization.invalid) ||
+             (form.controls.confirms_lawful_use.touched && form.controls.confirms_lawful_use.invalid)) {
+          <p class="ml-2 text-xs text-red-700" role="alert">Both confirmations are required.</p>
+        }
+      </div>
+
+      @if (error(); as e) { <div class="mt-4"><app-alert tone="error">{{ e }}</app-alert></div> }
+
+      <div class="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <a mat-button routerLink="/app/consent">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="submitting()">
+          @if (submitting()) { <mat-spinner diameter="18" class="mr-2 inline-block" /> }
+          Grant consent
+        </button>
+      </div>
+    </section>
+  </form>
+</div>

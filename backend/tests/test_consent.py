@@ -236,3 +236,28 @@ def test_all_personal_data_deletion_keeps_account(client, db):
     assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
     listing = client.get("/api/v1/privacy/deletion-requests", headers=headers).json()
     assert listing[0]["scope"] == "all_personal_data"
+
+
+# ----------------------------------------------------------------------------- preview
+def test_preview_returns_exact_statement_without_storing(client, db):
+    headers = auth_headers(client)
+    draft = {k: v for k, v in GRANT.items() if not k.startswith("confirms_")}
+    res = client.post("/api/v1/consent/preview", headers=headers, json=draft)
+    assert res.status_code == 200, res.text
+    preview = res.json()
+    assert "youtube" in preview["statement"] and "never used for facial recognition" in preview["statement"]
+    assert db.scalar(select(ConsentRecord).where(ConsentRecord.consent_type == "discovery")) is None
+
+    granted = grant(client, headers).json()
+    assert granted["statement"] == preview["statement"]
+
+
+def test_preview_validates_authorised_subject_and_requires_auth(client):
+    draft = {k: v for k, v in GRANT.items() if not k.startswith("confirms_")}
+    assert client.post("/api/v1/consent/preview", json=draft).status_code == 401
+    headers = auth_headers(client)
+    bad = {**draft, "subject_relationship": "authorized_subject", "subject_name": "Bob"}
+    assert client.post("/api/v1/consent/preview", headers=headers, json=bad).status_code == 422
+    ok = {**bad, "authorization_reference": "Signed letter, 1 Dec 2026"}
+    res = client.post("/api/v1/consent/preview", headers=headers, json=ok)
+    assert res.status_code == 200 and "Signed letter, 1 Dec 2026" in res.json()["statement"]

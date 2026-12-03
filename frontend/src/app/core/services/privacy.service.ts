@@ -4,8 +4,10 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  ConsentDraft,
   ConsentGrantPayload,
   ConsentOverview,
+  ConsentPreview,
   ConsentRecord,
   DeletionRequest,
   DeletionScope,
@@ -20,6 +22,11 @@ export class PrivacyService {
 
   consent(): Observable<ConsentOverview> {
     return this.http.get<ConsentOverview>(`${this.api}/consent`);
+  }
+
+  /** The exact statement the server would record for this draft; nothing is stored. */
+  previewConsent(draft: ConsentDraft): Observable<ConsentPreview> {
+    return this.http.post<ConsentPreview>(`${this.api}/consent/preview`, draft);
   }
 
   grantConsent(payload: ConsentGrantPayload): Observable<ConsentRecord> {

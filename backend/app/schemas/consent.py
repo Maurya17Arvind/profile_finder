@@ -20,14 +20,13 @@ class ConsentScope(BaseModel):
         return sorted(set(v), key=lambda p: p.value)
 
 
-class ConsentGrantRequest(BaseModel):
+class ConsentDraft(BaseModel):
+    """What the consent covers. Previewable before the user attests to anything."""
+
     subject_relationship: SubjectRelationship
     subject_name: str = Field(min_length=2, max_length=200)
     scope: ConsentScope
     expires_in_days: int = Field(default=90, ge=1, le=365)
-    # Explicit attestations — each must be true.
-    confirms_identity_or_authorization: bool
-    confirms_lawful_use: bool
     authorization_reference: str | None = Field(default=None, max_length=500)
 
     @field_validator("subject_name")
@@ -36,16 +35,32 @@ class ConsentGrantRequest(BaseModel):
         return " ".join(v.split())
 
     @model_validator(mode="after")
-    def _attestations(self) -> "ConsentGrantRequest":
-        if not self.confirms_identity_or_authorization:
-            raise ValueError("You must confirm you are the subject or are explicitly authorised by them")
-        if not self.confirms_lawful_use:
-            raise ValueError("You must confirm the results will be used lawfully")
+    def _authorization(self) -> "ConsentDraft":
         if self.subject_relationship == SubjectRelationship.AUTHORIZED_SUBJECT and not (
             self.authorization_reference and self.authorization_reference.strip()
         ):
             raise ValueError("Describe how the subject authorised this search (authorization_reference)")
         return self
+
+
+class ConsentGrantRequest(ConsentDraft):
+    # Explicit attestations — each must be true.
+    confirms_identity_or_authorization: bool
+    confirms_lawful_use: bool
+
+    @model_validator(mode="after")
+    def _attestations(self) -> "ConsentGrantRequest":
+        if not self.confirms_identity_or_authorization:
+            raise ValueError("You must confirm you are the subject or are explicitly authorised by them")
+        if not self.confirms_lawful_use:
+            raise ValueError("You must confirm the results will be used lawfully")
+        return self
+
+
+class ConsentPreview(BaseModel):
+    statement: str
+    policy_version: str
+    expires_at: datetime
 
 
 class ConsentRevokeRequest(BaseModel):

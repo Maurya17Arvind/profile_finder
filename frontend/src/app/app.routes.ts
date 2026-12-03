@@ -29,6 +29,10 @@ export const routes: Routes = [
         title: 'Dashboard · ProfileFinder AI',
       },
       {
+        path: 'consent',
+        loadChildren: () => import('./features/consent/consent.routes').then((m) => m.CONSENT_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () => import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
       },

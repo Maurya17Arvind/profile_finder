@@ -14,12 +14,13 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 06 — Brand mark (lens framing a profile) as SVG master; favicon.svg/.ico, apple-touch and PWA icons incl. maskable, web manifest, logo component and e-mail header updated
 - [x] Task 07 — Data-driven dashboard: `GET /account/overview` (plan usage, stats, security, recent jobs/activity; RLS-tested on PostgreSQL), KPI tiles, usage meters, getting-started checklist (65 backend / 17 frontend tests)
 - [x] Task 08 — Account settings: profile, password change, TOTP 2FA with server-rendered QR, per-device sign-out, data deletion and account deletion (`PATCH /auth/me`, `DELETE /auth/sessions/{id}`; 71 backend tests + browser E2E)
+- [x] Task 09 — Consent page: active consents with revoke / revoke all (optional data deletion), append-only ledger view, grant form with live server-rendered statement preview (`POST /consent/preview`; 73 backend / 19 frontend tests + browser E2E)
 
 ## In progress
 - Phase 1 — Foundation
 
 ## Pending (by phase)
-- **Phase 1:** consent page, e-mail address change (with re-verification), Docker Compose.
+- **Phase 1:** e-mail address change (with re-verification), Docker Compose.
 - **Phase 2:** Agent orchestrator, discovery workflow, Redis + Celery, platform adapter framework.
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.

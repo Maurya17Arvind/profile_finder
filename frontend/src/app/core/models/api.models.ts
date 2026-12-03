@@ -92,14 +92,23 @@ export interface ConsentOverview {
   policy_version: string;
 }
 
-export interface ConsentGrantPayload {
+export interface ConsentDraft {
   subject_relationship: SubjectRelationship;
   subject_name: string;
   scope: { platforms: Platform[]; allow_photo_analysis: boolean };
   expires_in_days: number;
+  authorization_reference: string | null;
+}
+
+export interface ConsentGrantPayload extends ConsentDraft {
   confirms_identity_or_authorization: boolean;
   confirms_lawful_use: boolean;
-  authorization_reference: string | null;
+}
+
+export interface ConsentPreview {
+  statement: string;
+  policy_version: string;
+  expires_at: string;
 }
 
 export interface RevokeResult {
