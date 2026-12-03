@@ -142,6 +142,11 @@ class UpdateProfileRequest(BaseModel):
         return v
 
 
+class EmailChangeRequest(BaseModel):
+    new_email: EmailStr
+    password: str = Field(min_length=1, max_length=PASSWORD_MAX)
+
+
 class MfaSetupResponse(BaseModel):
     secret: str
     otpauth_uri: str

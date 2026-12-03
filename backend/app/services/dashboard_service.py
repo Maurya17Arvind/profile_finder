@@ -57,6 +57,8 @@ USER_FACING_ACTIONS = (
     "auth.refresh_token_reuse",
     "auth.session_revoked",
     "account.profile_updated",
+    "account.email_change_requested",
+    "account.email_changed",
     "consent.granted",
     "consent.revoked",
     "privacy.deletion_requested",
@@ -86,10 +88,7 @@ def _count(db: Session, stmt) -> int:
 
 def current_subscription(db: Session, user: User) -> Subscription | None:
     return db.scalars(
-        select(Subscription)
-        .where(Subscription.user_id == user.id)
-        .order_by(Subscription.created_at.desc())
-        .limit(1)
+        select(Subscription).where(Subscription.user_id == user.id).order_by(Subscription.created_at.desc()).limit(1)
     ).first()
 
 

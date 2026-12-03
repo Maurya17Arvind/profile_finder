@@ -27,6 +27,12 @@ export const AUTH_ROUTES: Routes = [
         title: 'Verify e-mail · ProfileFinder AI',
       },
       {
+        path: 'confirm-email-change',
+        loadComponent: () =>
+          import('./confirm-email-change/confirm-email-change').then((m) => m.ConfirmEmailChange),
+        title: 'Confirm new e-mail · ProfileFinder AI',
+      },
+      {
         path: 'forgot-password',
         loadComponent: () => import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
         title: 'Forgot password · ProfileFinder AI',

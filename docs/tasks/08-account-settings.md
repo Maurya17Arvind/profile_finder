@@ -49,4 +49,4 @@ corrected: `all_personal_data` does not end sessions; only account deletion does
 - Checked visually at 1440 px and 390 px widths.
 
 ## Not included
-- Changing the e-mail address. It needs a re-verification flow and is noted as pending.
+- Changing the e-mail address. Added in [Task 11](11-email-change.md).

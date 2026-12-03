@@ -110,6 +110,16 @@ export class AuthService {
     return this.http.patch<User>(`${this.base}/me`, { full_name: fullName }).pipe(tap((u) => this._user.set(u)));
   }
 
+  /** Sends a confirmation link to the new address; nothing changes until it is opened. */
+  requestEmailChange(newEmail: string, password: string): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.base}/email-change`, { new_email: newEmail, password });
+  }
+
+  /** Called from the link in the e-mail. Ends every session on success. */
+  confirmEmailChange(token: string): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.base}/email-change/confirm`, { token });
+  }
+
   /** The server revokes every session on success; callers must send the user to sign in again. */
   changePassword(currentPassword: string, newPassword: string): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(`${this.base}/change-password`, {

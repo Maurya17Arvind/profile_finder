@@ -6,7 +6,14 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 
-const NO_REFRESH = ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/register', '/auth/login/mfa'];
+const NO_REFRESH = [
+  '/auth/login',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/register',
+  '/auth/login/mfa',
+  '/auth/email-change/confirm',
+];
 
 function withAuth(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
   return req.clone({

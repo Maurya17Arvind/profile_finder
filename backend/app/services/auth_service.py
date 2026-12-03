@@ -6,11 +6,12 @@ from datetime import UTC, datetime, timedelta
 
 import pyotp
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import set_system_context, set_tenant
-from app.core.errors import AppError, ForbiddenError, NotFoundError, UnauthorizedError
+from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError
 from app.models import ConsentRecord, Subscription, User, UserSession
 from app.models.enums import ConsentAction, ConsentType, SubscriptionPlan, UserStatus
 from app.security.encryption import decrypt, encrypt
@@ -306,6 +307,74 @@ def update_profile(db: Session, user: User, full_name: str, ip: str | None) -> U
     if full_name != user.full_name:
         user.full_name = full_name
         record_audit(db, "account.profile_updated", actor_id=user.id, ip=ip, details={"fields": ["full_name"]})
+    return user
+
+
+# ----------------------------------------------------------------------------- e-mail change
+EMAIL_CHANGE_TTL = timedelta(hours=1)
+
+
+def _email_change_fp(user: User) -> str:
+    """Binds a change link to the current address and session generation: it dies if the
+    address changes some other way, or if the password is changed (token_version bump)."""
+    return fingerprint(f"{user.email}|{user.token_version}")
+
+
+def request_email_change(db: Session, user: User, new_email: str, password: str, ip: str | None) -> None:
+    """Send a confirmation link to the new address. Responds identically whether or not
+    the address is already registered, so it cannot be used to discover accounts."""
+    if not verify_password(password, user.password_hash):
+        raise AppError("Current password is incorrect", code="invalid_password")
+    new = normalize_email(new_email)
+    if new == user.email:
+        raise AppError("That is already your e-mail address", code="same_email")
+
+    record_audit(
+        db, "account.email_change_requested", actor_id=user.id, ip=ip, details={"new_domain": new.split("@")[-1]}
+    )
+    if _find_user_by_email(db, new) is not None:
+        mailer.send_email_in_use_notice(new)
+        return
+    token = create_purpose_token(user.id, "change_email", EMAIL_CHANGE_TTL, new_email=new, fp=_email_change_fp(user))
+    mailer.send_email_change_verification(new, user.full_name, token)
+    mailer.send_email_change_requested_notice(user.email, user.full_name, mailer.mask_email(new))
+
+
+def confirm_email_change(db: Session, token: str, ip: str | None) -> User:
+    invalid = AppError("This confirmation link is invalid or has expired", code="invalid_token")
+    try:
+        payload = decode_purpose_token(token, "change_email")
+        user_id = uuid.UUID(payload["sub"])
+        new = normalize_email(payload["new_email"])
+    except (TokenError, KeyError, ValueError) as exc:
+        raise invalid from exc
+    set_tenant(db, user_id)
+    user = db.get(User, user_id)
+    if user is None or user.status != UserStatus.ACTIVE or payload.get("fp") != _email_change_fp(user):
+        raise invalid
+    taken = ConflictError("That e-mail address is now used by another account", code="email_taken")
+    if _find_user_by_email(db, new) is not None:
+        raise taken
+
+    old = user.email
+    user.email = new
+    user.is_email_verified = True  # opening the link proves control of the new address
+    user.email_verified_at = _now()
+    user.token_version += 1  # the sign-in identity changed: end every session
+    _revoke_all_sessions(db, user.id)
+    try:
+        db.flush()
+    except IntegrityError as exc:  # lost a race with a registration of the same address
+        db.rollback()
+        raise taken from exc
+    record_audit(
+        db,
+        "account.email_changed",
+        actor_id=user.id,
+        ip=ip,
+        details={"old_domain": old.split("@")[-1], "new_domain": new.split("@")[-1]},
+    )
+    mailer.send_email_changed_notice(old, user.full_name, mailer.mask_email(new))
     return user
 
 
