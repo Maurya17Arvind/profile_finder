@@ -32,10 +32,7 @@ def _apply_rls_settings(session: Session, connection) -> None:
     tenant = session.info.get("tenant_id")
     bypass = session.info.get("rls_bypass", False)
     connection.execute(
-        text(
-            "SELECT set_config('app.current_user_id', :uid, true),"
-            " set_config('app.rls_bypass', :bypass, true)"
-        ),
+        text("SELECT set_config('app.current_user_id', :uid, true), set_config('app.rls_bypass', :bypass, true)"),
         {"uid": str(tenant) if tenant else "", "bypass": "on" if bypass else "off"},
     )
 

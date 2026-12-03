@@ -19,3 +19,4 @@ ignore = ["S101", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "E402"]
+"app/services/email.py" = ["E501"]
