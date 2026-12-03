@@ -1,0 +1,10 @@
+# Task Log
+
+Every development task is done on its own git branch, documented here, and merged into
+`develop` with a merge commit once its tests pass.
+
+| # | Task | Branch | Phase | Status |
+|---|------|--------|-------|--------|
+| 00 | [Project structure & architecture](00-project-structure.md) | `chore/project-structure` | 1 | Done |
+
+Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.
