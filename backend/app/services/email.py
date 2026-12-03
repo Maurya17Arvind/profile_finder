@@ -52,15 +52,15 @@ def send_email(to: str, subject: str, text: str, html: str | None = None) -> Non
 
 def _layout(title: str, body_html: str, action_url: str | None = None, action_label: str | None = None) -> str:
     button = (
-        f'<p><a href="{escape(action_url)}" style="background:#4f46e5;color:#fff;padding:12px 20px;'
+        f'<p><a href="{escape(action_url)}" style="background:#4d6a79;color:#fff;padding:12px 20px;'
         f'border-radius:8px;text-decoration:none;display:inline-block">{escape(action_label or "")}</a></p>'
         if action_url
         else ""
     )
     return (
-        '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">'
-        f'<h2 style="color:#4338ca">{escape(title)}</h2>{body_html}{button}'
-        '<p style="color:#64748b;font-size:12px">ProfileFinder AI — consent-based profile discovery.</p></div>'
+        '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1f2d34">'
+        f'<h2 style="color:#3f5764">{escape(title)}</h2>{body_html}{button}'
+        '<p style="color:#6b7b84;font-size:12px">ProfileFinder AI — consent-based profile discovery.</p></div>'
     )
 
 

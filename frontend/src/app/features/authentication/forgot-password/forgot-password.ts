@@ -50,7 +50,7 @@ import { Alert } from '../../../shared/components/alert';
       </button>
     </form>
     <p class="mt-6 text-center text-sm">
-      <a routerLink="/auth/login" class="font-semibold text-indigo-600 hover:text-indigo-500">Back to sign in</a>
+      <a routerLink="/auth/login" class="font-semibold text-brand-700 hover:text-brand-600">Back to sign in</a>
     </p>
   `,
 })

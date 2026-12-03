@@ -11,7 +11,7 @@ import { Logo } from './logo';
     <main class="grid min-h-screen place-items-center px-6">
       <div class="text-center">
         <app-logo />
-        <p class="mt-10 text-sm font-semibold text-indigo-600">404</p>
+        <p class="mt-10 text-sm font-semibold text-brand-700">404</p>
         <h1 class="mt-2 text-3xl font-bold tracking-tight">Page not found</h1>
         <p class="mt-3 text-slate-600">The page you're looking for doesn't exist or has moved.</p>
         <a mat-flat-button routerLink="/" class="mt-8">Back to home</a>

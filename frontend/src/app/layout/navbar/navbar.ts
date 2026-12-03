@@ -27,7 +27,7 @@ import { AuthService } from '../../core/auth/auth.service';
           class="flex items-center gap-3 rounded-full py-1 pl-1 pr-3 transition hover:bg-slate-100"
           aria-label="Account menu"
         >
-          <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-semibold text-white">
+          <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-semibold text-white">
             {{ auth.initials() }}
           </span>
           <span class="hidden text-left sm:block">

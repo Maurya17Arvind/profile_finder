@@ -10,5 +10,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 02 | [Authentication](02-authentication.md) | `feature/authentication` | 1 | Done |
 | 03 | [Consent management, revocation & deletion](03-consent-management.md) | `feature/consent-management` | 1 | Done |
 | 04 | [Angular foundation, landing & auth UI](04-frontend-foundation.md) | `feature/frontend-foundation` | 1 | Done |
+| 05 | [Brand colour palette](05-brand-palette.md) | `feature/theme-palette` | 1 | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

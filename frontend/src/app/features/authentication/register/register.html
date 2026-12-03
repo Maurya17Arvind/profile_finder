@@ -20,7 +20,7 @@
   <h1 class="text-2xl font-bold tracking-tight text-slate-900">Create your account</h1>
   <p class="mt-2 text-sm text-slate-600">
     Already registered?
-    <a routerLink="/auth/login" class="font-semibold text-indigo-600 hover:text-indigo-500">Sign in</a>
+    <a routerLink="/auth/login" class="font-semibold text-brand-700 hover:text-brand-600">Sign in</a>
   </p>
 
   @if (error()) {
@@ -109,9 +109,9 @@
       <mat-checkbox formControlName="accept_terms" color="primary">
         <span class="text-sm text-slate-700">
           I accept the
-          <a routerLink="/legal/terms" target="_blank" class="font-medium text-indigo-600 underline">Terms of Service</a>
+          <a routerLink="/legal/terms" target="_blank" class="font-medium text-brand-700 underline">Terms of Service</a>
           and
-          <a routerLink="/legal/privacy" target="_blank" class="font-medium text-indigo-600 underline">Privacy Policy</a>
+          <a routerLink="/legal/privacy" target="_blank" class="font-medium text-brand-700 underline">Privacy Policy</a>
         </span>
       </mat-checkbox>
       @if (form.controls.accept_terms.touched && form.controls.accept_terms.invalid) {
