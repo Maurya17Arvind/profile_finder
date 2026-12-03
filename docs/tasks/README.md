@@ -7,5 +7,6 @@ Every development task is done on its own git branch, documented here, and merge
 |---|------|--------|-------|--------|
 | 00 | [Project structure & architecture](00-project-structure.md) | `chore/project-structure` | 1 | Done |
 | 01 | [Backend foundation, schema & RLS](01-backend-foundation.md) | `feature/backend-foundation` | 1 | Done |
+| 02 | [Authentication](02-authentication.md) | `feature/authentication` | 1 | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.
