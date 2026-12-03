@@ -54,6 +54,8 @@ export interface SessionInfo {
 export interface MfaSetup {
   secret: string;
   otpauth_uri: string;
+  /** QR code of otpauth_uri as an SVG data URI (rendered by the API). */
+  qr_svg: string;
 }
 
 // --------------------------------------------------------------------- consent

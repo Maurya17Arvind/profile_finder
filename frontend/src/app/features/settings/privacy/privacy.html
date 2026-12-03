@@ -1,0 +1,150 @@
+<div class="space-y-6">
+  @if (loadError(); as message) {
+    <app-alert tone="error">
+      {{ message }}
+      <button type="button" class="ml-1 font-semibold underline" (click)="load()">Try again</button>
+    </app-alert>
+  }
+
+  <!-- Consent -->
+  <section class="pf-card flex flex-wrap items-center gap-4 p-6" aria-labelledby="consent-heading">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+      <svg lucideShieldCheck class="h-5 w-5"></svg>
+    </span>
+    <div class="min-w-0 flex-1">
+      <h2 id="consent-heading" class="text-base font-semibold text-slate-900">Discovery consent</h2>
+      <p class="text-sm text-slate-600">
+        @if (activeConsents() === null) {
+          Loading…
+        } @else if (activeConsents() === 0) {
+          You have no active discovery consent. Nothing can be searched on your behalf.
+        } @else {
+          {{ activeConsents() }} active {{ activeConsents() === 1 ? 'consent' : 'consents' }}. You can revoke consent at any time.
+        }
+      </p>
+    </div>
+    <a mat-stroked-button routerLink="/app/consent">
+      Manage consent <svg lucideArrowRight class="ml-1 inline h-4 w-4"></svg>
+    </a>
+  </section>
+
+  <!-- Data deletion -->
+  <section class="pf-card" aria-labelledby="data-heading">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 id="data-heading" class="text-base font-semibold text-slate-900">Your data</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        Exercise your right to erasure. Deletion runs immediately. The consent ledger is kept as proof of lawful processing.
+      </p>
+    </div>
+    @if (notice() || actionError()) {
+      <div class="px-6 pt-4">
+        @if (notice(); as n) { <app-alert tone="success">{{ n }}</app-alert> }
+        @if (actionError(); as e) { <app-alert tone="error">{{ e }}</app-alert> }
+      </div>
+    }
+    <ul class="divide-y divide-slate-100">
+      @for (action of actions; track action.scope) {
+        <li class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-slate-900">{{ action.title }}</p>
+            <p class="text-sm text-slate-600">{{ action.description }}</p>
+          </div>
+          <button mat-stroked-button type="button" class="pf-danger shrink-0" (click)="runAction(action)" [disabled]="busy() !== null">
+            @if (busy() === action.scope) { <mat-spinner diameter="18" class="mr-2 inline-block" /> }
+            Delete
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Deletion history -->
+  <section class="pf-card" aria-labelledby="history-heading">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 id="history-heading" class="text-base font-semibold text-slate-900">Deletion history</h2>
+    </div>
+    @if (requests(); as list) {
+      @if (list.length === 0) {
+        <p class="px-6 py-6 text-sm text-slate-500">You haven’t requested any deletions.</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th scope="col" class="px-6 py-2 font-medium">Requested</th>
+                <th scope="col" class="px-6 py-2 font-medium">Scope</th>
+                <th scope="col" class="px-6 py-2 font-medium">Removed</th>
+                <th scope="col" class="px-6 py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (r of list; track r.id) {
+                <tr>
+                  <td class="whitespace-nowrap px-6 py-3 text-slate-700">{{ r.created_at | date: 'd MMM y, HH:mm' }}</td>
+                  <td class="px-6 py-3 text-slate-900">{{ scopeLabel[r.scope] }}</td>
+                  <td class="px-6 py-3 text-slate-600">{{ summary(r) }}</td>
+                  <td class="px-6 py-3">
+                    <span class="rounded-full px-2 py-0.5 text-xs font-medium capitalize" [class]="statusClass(r.status)">{{ r.status }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (!loadError()) {
+      <div class="px-6 py-4" aria-busy="true"><div class="h-10 animate-pulse rounded bg-slate-100"></div></div>
+    }
+  </section>
+
+  <!-- Danger zone -->
+  <section class="pf-card !border-red-200 p-6" aria-labelledby="delete-account-heading">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 id="delete-account-heading" class="text-base font-semibold text-red-800">Delete account</h2>
+        <p class="mt-1 max-w-xl text-sm text-slate-600">
+          Permanently deletes all your data, signs you out everywhere and anonymises your account. Consent records are
+          kept with personal details redacted, as legally required.
+        </p>
+      </div>
+      @if (!deleteOpen()) {
+        <button mat-stroked-button type="button" class="pf-danger" (click)="deleteOpen.set(true)">
+          <svg lucideTrash class="mr-1 inline h-4 w-4"></svg> Delete account
+        </button>
+      }
+    </div>
+
+    @if (deleteOpen()) {
+      <form class="mt-5 rounded-xl border border-red-200 bg-red-50/50 p-4" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
+        @if (deleteError(); as e) { <div class="mb-3"><app-alert tone="error">{{ e }}</app-alert></div> }
+        <p class="mb-3 text-sm text-slate-700">
+          Deleting <strong>{{ accountEmail() }}</strong>. Enter your password to confirm.
+        </p>
+        <mat-form-field>
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+          @if (deleteForm.controls.password.hasError('server')) {
+            <mat-error>{{ deleteForm.controls.password.getError('server') }}</mat-error>
+          } @else {
+            <mat-error>Enter your password</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Why are you leaving? (optional)</mat-label>
+          <textarea matInput formControlName="reason" rows="2" maxlength="1000"></textarea>
+        </mat-form-field>
+        <mat-checkbox formControlName="understand">I understand this is permanent and cannot be undone.</mat-checkbox>
+        @if (deleteForm.controls.understand.touched && deleteForm.controls.understand.invalid) {
+          <p class="ml-2 text-xs text-red-700" role="alert">Please confirm you understand.</p>
+        }
+        <div class="mt-4 flex justify-end gap-2">
+          <button mat-button type="button" (click)="deleteOpen.set(false); deleteForm.reset()">Cancel</button>
+          <button mat-flat-button type="submit" class="pf-danger" [disabled]="busy() !== null">
+            @if (busy() === 'account') { <mat-spinner diameter="18" class="mr-2 inline-block" /> }
+            Permanently delete my account
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+</div>

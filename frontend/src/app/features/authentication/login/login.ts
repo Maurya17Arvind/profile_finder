@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -36,6 +36,18 @@ export class Login {
   readonly returnUrl = input<string>();
   readonly expired = input<string>();
   readonly verified = input<string>();
+  /** Why the user was signed out (set by account-settings flows). */
+  readonly reason = input<string>();
+
+  protected readonly reasonMessage = computed(() => {
+    const messages: Record<string, string> = {
+      'password-changed': 'Your password was changed and every device was signed out. Sign in with your new password.',
+      'signed-out-all': 'You were signed out of all devices.',
+      'device-signed-out': 'This device was signed out.',
+      'account-deleted': 'Your account has been deleted. We are sorry to see you go.',
+    };
+    return messages[this.reason() ?? ''] ?? null;
+  });
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
