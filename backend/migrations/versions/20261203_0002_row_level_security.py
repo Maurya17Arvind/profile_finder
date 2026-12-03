@@ -10,7 +10,7 @@ Create Date: 2026-12-03
 * ``consent_records`` and ``audit_logs`` are append-only: UPDATE/DELETE raise unless the
   data-deletion workflow sets ``app.allow_ledger_purge = on``.
 * If the restricted runtime role ``profilefinder_app`` exists (created by
-  infrastructure/docker/postgres/init.sql), it is granted DML on all tables.
+  infrastructure/docker/postgres/init-app-role.sh), it is granted DML on all tables.
 """
 
 from collections.abc import Sequence

@@ -10,6 +10,14 @@ cross-links. No facial recognition, no biometric matching, no fabricated results
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic, Celery
 - **Data:** PostgreSQL (RLS), Redis, AWS S3
 
+## Quick start
+```bash
+cp .env.example .env            # set SECRET_KEY and ENCRYPTION_KEY
+docker compose up -d --build
+```
+Open http://localhost:8080 (app) and http://localhost:8026 (Mailpit, for verification e-mails).
+Details, security notes and the hot-reload workflow: [docs/deployment/docker.md](docs/deployment/docker.md).
+
 ## Repository layout
 
 ```

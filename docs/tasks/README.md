@@ -15,5 +15,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 07 | [Dashboard](07-dashboard.md) | `feature/dashboard` | 1 | Done |
 | 08 | [Account settings](08-account-settings.md) | `feature/account-settings` | 1 | Done |
 | 09 | [Consent page](09-consent-page.md) | `feature/consent-page` | 1 | Done |
+| 10 | [Docker Compose](10-docker-compose.md) | `feature/docker-compose` | 1 | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

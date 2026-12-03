@@ -1,0 +1,123 @@
+# ProfileFinder AI: full local stack.
+#
+#   cp .env.example .env              # then set SECRET_KEY / ENCRYPTION_KEY
+#   docker compose up -d --build      # app on http://localhost:8080, mail UI on :8026
+#
+# Infrastructure only (to run uvicorn / ng serve on the host, see backend/.env.example):
+#   docker compose up -d postgres redis mailpit
+#
+# Every published port binds to 127.0.0.1 by default. The API is reachable only through
+# the web container's /api proxy. A Celery worker service is added in Phase 2.
+
+name: profilefinder
+
+x-backend: &backend
+  build: ./backend
+  image: profilefinder-api:local
+  environment:
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DEBUG: ${DEBUG:-false}
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    # Runtime uses the restricted role (RLS applies); migrations use the schema owner.
+    DATABASE_URL: postgresql+psycopg://profilefinder_app:${APP_DB_PASSWORD:-profilefinder_app}@postgres:5432/${POSTGRES_DB:-profilefinder}
+    MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-profilefinder}:${POSTGRES_PASSWORD:-profilefinder}@postgres:5432/${POSTGRES_DB:-profilefinder}
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please-32b}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    CONSENT_POLICY_VERSION: ${CONSENT_POLICY_VERSION:-2026-12-01}
+    EMAIL_BACKEND: ${EMAIL_BACKEND:-smtp}
+    SMTP_HOST: ${SMTP_HOST:-mailpit}
+    SMTP_PORT: ${SMTP_PORT:-1025}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_USE_TLS: ${SMTP_USE_TLS:-false}
+    EMAIL_FROM: ${EMAIL_FROM:-ProfileFinder AI <no-reply@profilefinder.local>}
+    RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+    LOCAL_STORAGE_PATH: /app/var/storage
+    S3_BUCKET: ${S3_BUCKET:-}
+    S3_KMS_KEY_ID: ${S3_KMS_KEY_ID:-}
+    AWS_REGION: ${AWS_REGION:-ap-south-1}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-profilefinder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-profilefinder}
+      POSTGRES_DB: ${POSTGRES_DB:-profilefinder}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-profilefinder_app}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Development mail catcher: every e-mail the app sends appears at http://localhost:8026.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${MAILPIT_SMTP_PORT:-1026}:1025"
+      - "${BIND_ADDRESS:-127.0.0.1}:${MAILPIT_UI_PORT:-8026}:8025"
+
+  # One-shot: brings the schema (tables, RLS policies, triggers) up to date, then exits.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    restart: unless-stopped
+    volumes:
+      - storage:/app/var/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  web:
+    build: ./frontend
+    image: profilefinder-web:local
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:
