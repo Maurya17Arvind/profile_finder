@@ -95,8 +95,11 @@ class SafeFetcher:
         self.close()
 
     # ------------------------------------------------------------------ validation
-    def check_url(self, url: str) -> tuple[httpx.URL, str]:
-        """Validate ``url`` and return it together with the vetted IP to connect to."""
+    def check_url(self, url: str, *, resolve: bool = True) -> tuple[httpx.URL, str | None]:
+        """Validate ``url`` and return it together with the vetted IP to connect to.
+
+        With ``resolve=False`` only the URL itself is checked (no DNS); used for fast
+        feedback at submission time. The worker always re-checks with DNS before fetching."""
         if len(url) > 2048:
             raise UnsafeURLError("That address is too long")
         try:
@@ -120,6 +123,8 @@ class SafeFetcher:
             literal = None
         if literal is None and (host == "localhost" or host.endswith(_BLOCKED_SUFFIXES) or "." not in host):
             raise UnsafeURLError("That address points to a private network")
+        if literal is None and not resolve:
+            return httpx.URL(url), None
         addresses = [str(literal)] if literal else self._resolver(host, port or (443 if scheme == "https" else 80))
         if not addresses:
             raise PermanentAdapterError(f"The address {host} could not be found", code="dns_failed")
@@ -150,6 +155,8 @@ class SafeFetcher:
         current = url
         for _ in range(self.max_redirects + 1):
             checked, ip = self.check_url(current)
+            if ip is None:  # unreachable: resolve=True always yields an address
+                raise UnsafeURLError("That address could not be checked")
             response = self._send(checked, ip, accept)
             try:
                 if response.status_code in _REDIRECTS and response.headers.get("location"):

@@ -52,6 +52,17 @@ class Settings(BaseSettings):
     # --- Discovery ---------------------------------------------------------------
     discovery_fetch_timeout_seconds: float = 10.0
     discovery_fetch_max_bytes: int = 1_000_000
+    # Jobs a user may have queued or running at the same time.
+    discovery_max_active_jobs: int = 2
+    # Per-job time limits (seconds). The hard limit kills the task; the soft one lets it finish cleanly.
+    discovery_job_soft_time_limit: int = 600
+    discovery_job_time_limit: int = 660
+    # Queued jobs not picked up within this many seconds are dispatched again by the sweeper.
+    discovery_requeue_after_seconds: int = 120
+
+    # --- Background workers ------------------------------------------------------
+    # Runs tasks in-process instead of via Redis. Tests only.
+    celery_task_always_eager: bool = False
 
     # --- Storage -----------------------------------------------------------------
     storage_backend: Literal["local", "s3"] = "local"

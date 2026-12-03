@@ -188,3 +188,38 @@ def test_email_change_on_postgres(pg_client):
     assert pg_client.post("/api/v1/auth/login", json={"email": new, "password": "Correct-horse-42"}).status_code == 200
     old_login = pg_client.post("/api/v1/auth/login", json={"email": email, "password": "Correct-horse-42"})
     assert old_login.status_code == 401
+
+
+def test_discovery_worker_on_postgres(pg_client, monkeypatch):
+    """The orchestrator claims the job in system context and then runs as the job owner;
+    under the restricted RLS role every write (events, profiles, evidence) must succeed,
+    and another tenant must see nothing."""
+    from app.services import integration_service
+    from tests.test_discovery import Site
+
+    site = Site()
+    monkeypatch.setattr(integration_service, "make_fetcher", site.factory)
+
+    _, headers = _new_user(pg_client)
+    consent = pg_client.post(
+        "/api/v1/consent", headers=headers, json={**CONSENT, "scope": {"platforms": ["instagram", "x", "youtube"]}}
+    ).json()["id"]
+    res = pg_client.post(
+        "/api/v1/discovery",
+        headers=headers,
+        json={
+            "consent_id": consent,
+            "platforms": ["instagram", "x", "youtube"],
+            "website_url": "https://jane.example/",
+        },
+    )
+    assert res.status_code == 202, res.text
+    job = res.json()
+    assert job["status"] == "completed", job
+    profiles = pg_client.get(f"/api/v1/profiles/{job['id']}", headers=headers).json()
+    assert len(profiles) == 3 and all(p["ownership_status"] == "STRONG_CROSS_LINK" for p in profiles)
+
+    pg_client.cookies.clear()
+    _, other = _new_user(pg_client)
+    assert pg_client.get(f"/api/v1/profiles/{job['id']}", headers=other).status_code == 404
+    assert pg_client.delete(f"/api/v1/discovery/{job['id']}", headers=headers).status_code == 200

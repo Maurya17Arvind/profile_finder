@@ -18,5 +18,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 10 | [Docker Compose](10-docker-compose.md) | `feature/docker-compose` | 1 | Done |
 | 11 | [E-mail address change](11-email-change.md) | `feature/email-change` | 1 — Foundation | Done |
 | 12 | [Platform adapter framework](12-platform-adapters.md) | `feature/platform-adapters` | 2 — AI engine | Done |
+| 13 | [Agent orchestrator, Celery and discovery API](13-discovery-engine.md) | `feature/discovery-engine` | 2 — AI engine | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

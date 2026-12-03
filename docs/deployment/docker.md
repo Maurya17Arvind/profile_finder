@@ -19,10 +19,12 @@ stored files).
 | Service | Image | Notes |
 |---|---|---|
 | `postgres` | `postgres:17-alpine` | Volume `pgdata`. On first init, `infrastructure/docker/postgres/init-app-role.sh` creates the restricted `profilefinder_app` role (no superuser, **no BYPASSRLS**) with `APP_DB_PASSWORD`. |
-| `redis` | `redis:7-alpine` | Append-only persistence, volume `redisdata`. Rate limiting now; Celery broker from Phase 2. |
+| `redis` | `redis:7-alpine` | Append-only persistence, volume `redisdata`. Rate limiting and the Celery broker. |
 | `mailpit` | `axllent/mailpit` | Development SMTP catcher. In a real deployment, point `SMTP_*` at a provider and drop this service. |
 | `migrate` | `profilefinder-api` | One-shot `alembic upgrade head` as the schema owner, then exits. The API starts only after it succeeds. |
 | `api` | `profilefinder-api` (`backend/Dockerfile`) | FastAPI as an unprivileged user, connected as the restricted role, so RLS is enforced. File storage on volume `storage`. **Not published**: reachable only through `web`. |
+| `worker` | `profilefinder-api` | `celery worker` on queues `default` and `discovery` (concurrency 2). Runs discovery jobs and maintenance tasks as the restricted role. Health: `celery inspect ping`. Scale with `docker compose up -d --scale worker=N`. |
+| `beat` | `profilefinder-api` | `celery beat`: the job sweeper every minute and the integration-status sync hourly. Run exactly **one**. |
 | `web` | `profilefinder-web` (`frontend/Dockerfile`) | Multi-stage: Node builds Angular, then unprivileged nginx serves it on :8080 and reverse-proxies `/api`. |
 
 A Celery `worker` service is added in Phase 2, when there is background work to run.

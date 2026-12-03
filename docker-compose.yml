@@ -107,6 +107,36 @@ services:
       mailpit:
         condition: service_started
 
+  # Runs discovery jobs and maintenance tasks. Same image as the API, no published ports.
+  worker:
+    <<: *backend
+    restart: unless-stopped
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "default,discovery", "--concurrency", "2", "--loglevel", "INFO"]
+    volumes:
+      - storage:/app/var/storage
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Schedules the sweeper (every minute) and the integration-status sync (hourly). Run exactly one.
+  beat:
+    <<: *backend
+    restart: unless-stopped
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--schedule", "/tmp/celerybeat-schedule", "--loglevel", "INFO"]
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
+
   web:
     build: ./frontend
     image: profilefinder-web:local
