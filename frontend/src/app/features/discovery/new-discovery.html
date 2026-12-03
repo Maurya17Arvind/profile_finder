@@ -1,0 +1,155 @@
+<div class="mx-auto max-w-3xl">
+  <a routerLink="/app/discovery" class="text-sm font-medium text-brand-700 hover:underline">← Discoveries</a>
+  <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">New discovery</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    We only use sources you provide and official platform access. Nothing is guessed: every result shows where it came
+    from.
+  </p>
+
+  @if (loadError(); as e) {
+    <div class="mt-6"><app-alert tone="error">{{ e }}</app-alert></div>
+  } @else if (consents() === null) {
+    <div class="mt-6 space-y-4" aria-busy="true">
+      <div class="pf-card h-32 animate-pulse"></div>
+      <div class="pf-card h-48 animate-pulse"></div>
+    </div>
+  } @else if (consents()!.length === 0) {
+    <div class="pf-card mt-6 flex flex-col items-center px-6 py-12 text-center">
+      <span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">
+        <svg lucideShieldCheck class="h-6 w-6"></svg>
+      </span>
+      <p class="mt-3 text-sm font-medium text-slate-900">Consent comes first</p>
+      <p class="mt-1 max-w-md text-sm text-slate-500">
+        A discovery can only run under an active consent that names the person and the platforms.
+      </p>
+      <a mat-flat-button routerLink="/app/consent/new" class="mt-5">Grant consent</a>
+    </div>
+  } @else {
+    <form class="mt-6 space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (quotaLeft() === 0) {
+        <app-alert tone="warning">
+          You have used all discoveries in your {{ overview()?.plan?.plan_name }} plan. The allowance resets
+          {{ overview()?.plan?.resets_at | date: 'd MMM y' }}.
+        </app-alert>
+      }
+
+      <!-- 1. Consent -->
+      <section class="pf-card p-6" aria-labelledby="consent-heading">
+        <h2 id="consent-heading" class="text-base font-semibold text-slate-900">1. Under which consent?</h2>
+        <div class="mt-4 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby="consent-heading">
+          @for (c of consents(); track c.id) {
+            @let on = value().consent_id === c.id;
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="on"
+              (click)="chooseConsent(c)"
+              class="rounded-xl border px-4 py-3 text-left transition"
+              [class]="on ? 'border-brand-600 bg-brand-50/60' : 'border-slate-200 hover:border-brand-300'"
+            >
+              <span class="block text-sm font-semibold text-slate-900">{{ c.subject_name }}</span>
+              <span class="block text-xs text-slate-500">
+                {{ c.scope.platforms?.length }} platforms · expires {{ c.expires_at | date: 'd MMM y' }}
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- 2. Platforms -->
+      <section class="pf-card p-6" aria-labelledby="platforms-heading">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="platforms-heading" class="text-base font-semibold text-slate-900">2. Platforms</h2>
+          <span class="text-xs" [class]="overLimit() ? 'font-semibold text-red-700' : 'text-slate-500'">
+            {{ selected().size }} of up to {{ limit() }} on your plan
+          </span>
+        </div>
+        <p class="mt-1 text-sm text-slate-600">Only platforms covered by this consent can be selected.</p>
+        <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-labelledby="platforms-heading">
+          @for (p of scope(); track p) {
+            @let on = selected().has(p);
+            @let meta = platformMeta[p];
+            @let integration = integrations()[p];
+            <button
+              type="button"
+              role="checkbox"
+              [attr.aria-checked]="on"
+              (click)="toggle(p)"
+              class="flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition"
+              [class]="on ? 'border-brand-600 bg-brand-50/60 text-slate-900' : 'border-slate-200 text-slate-700 hover:border-brand-300'"
+            >
+              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold" [class]="meta.badge">{{ meta.monogram }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{{ meta.label }}</span>
+                <span class="block text-xs text-slate-500">
+                  {{ integration?.lookup_available ? 'Official API lookup' : 'Links on your website only' }}
+                </span>
+              </span>
+              <span class="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded border" [class]="on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300'">
+                @if (on) { <svg lucideCheck class="h-3 w-3"></svg> }
+              </span>
+            </button>
+          }
+        </div>
+        @if (form.controls.platforms.touched && selected().size === 0) {
+          <p class="mt-2 text-xs text-red-700" role="alert">Choose at least one platform.</p>
+        }
+        @if (overLimit()) {
+          <p class="mt-2 text-xs text-red-700" role="alert">Your plan allows {{ limit() }} platforms per discovery.</p>
+        }
+        <details class="mt-3 text-xs text-slate-500">
+          <summary class="cursor-pointer font-medium text-slate-600">Why can't platforms be searched directly?</summary>
+          <ul class="mt-2 space-y-1.5">
+            @for (p of scope(); track p) {
+              @if (integrations()[p]; as i) {
+                <li><span class="font-medium text-slate-700">{{ i.display_name }}:</span> {{ i.reason }}</li>
+              }
+            }
+          </ul>
+        </details>
+      </section>
+
+      <!-- 3. Identifiers -->
+      <section class="pf-card p-6" aria-labelledby="identifiers-heading">
+        <h2 id="identifiers-heading" class="text-base font-semibold text-slate-900">3. What should we start from?</h2>
+        <div class="mt-4 space-y-4">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Your website (recommended)</mat-label>
+            <svg matPrefix lucideGlobe class="ml-3 mr-1 h-4 w-4 text-slate-500"></svg>
+            <input matInput formControlName="website_url" placeholder="https://your-site.com" inputmode="url" autocomplete="url" />
+            @if (form.controls.website_url.hasError('server')) {
+              <mat-error>{{ form.controls.website_url.getError('server') }}</mat-error>
+            } @else {
+              <mat-hint>We read this one page, respecting its robots.txt, and list the profiles it links to.</mat-hint>
+            }
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Usernames you use (optional)</mat-label>
+            <input matInput formControlName="usernames" placeholder="@janedoe, jane.doe" autocomplete="off" />
+            @if (form.controls.usernames.hasError('username')) {
+              <mat-error>{{ form.controls.usernames.getError('username') }}</mat-error>
+            } @else {
+              <mat-hint>Up to 10, separated by commas. Recorded as supporting evidence when a result matches.</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      @if (lookupsUnavailable() && !value().website_url?.trim()) {
+        <app-alert tone="warning">
+          None of the selected platforms offers approved lookup access yet, so without a website this discovery
+          cannot find anything. Add the website where you link to your profiles.
+        </app-alert>
+      }
+      @if (error(); as e) { <app-alert tone="error">{{ e }}</app-alert> }
+
+      <div class="flex items-center justify-end gap-3">
+        <a mat-button routerLink="/app/discovery">Cancel</a>
+        <button mat-flat-button type="submit" class="!h-11" [disabled]="submitting() || quotaLeft() === 0">
+          @if (submitting()) { <mat-spinner diameter="18" class="mr-2 inline-block" /> }
+          Start discovery
+        </button>
+      </div>
+    </form>
+  }
+</div>

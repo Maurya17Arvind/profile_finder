@@ -83,7 +83,7 @@ export class Sidebar {
   protected readonly items: NavItem[] = [
     { label: 'Dashboard', path: '/app/dashboard', icon: LucideLayoutDashboard },
     { label: 'Consent', path: '/app/consent', icon: LucideShieldCheck },
-    { label: 'Discovery', path: '/app/discovery', icon: LucideScanSearch, soon: true },
+    { label: 'Discovery', path: '/app/discovery', icon: LucideScanSearch },
     { label: 'Reports', path: '/app/reports', icon: LucideFileText, soon: true },
     { label: 'Integrations', path: '/app/integrations', icon: LucidePlug, soon: true },
     { label: 'Subscription', path: '/app/subscription', icon: LucideCreditCard, soon: true },

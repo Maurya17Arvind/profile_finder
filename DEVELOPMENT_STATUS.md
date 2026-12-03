@@ -19,12 +19,12 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 11 — E-mail address change: password-confirmed request, single-use link to the new address, masked notice to the old one, no account enumeration, all sessions revoked on confirm (`POST /auth/email-change`, `/confirm`; 81 backend / 19 frontend tests + browser E2E)
 - [x] Task 12 — Platform adapter framework: registry, nine platform adapters with honest status + profile-URL recognition, website adapter (robots.txt-aware), SSRF-hardened fetcher, `GET /integrations` (55 new tests)
 - [x] Task 13 — Agent orchestrator (consent, discovery, platform, cross-link, verification agents), Celery worker + beat with atomic claim, resumable steps, retries with backoff, time limits, cancellation and sweeper; discovery and profiles API (156 backend tests incl. PostgreSQL RLS worker path + live Compose run)
+- [x] Task 14 — Discovery UI: job list, new-discovery form scoped to consent and plan with real integration status, live job page with results, evidence, sources and timeline (23 frontend tests + browser E2E on dev and Docker, 1280/390 px)
 
 ## In progress
-- Phase 2 — AI engine
+- Phase 2 — AI engine is complete; Phase 3 (official API integrations, OAuth) not started
 
 ## Pending (by phase)
-- **Phase 2:** Discovery UI (engine and API done in Tasks 12–13).
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.
 - **Phase 5:** Results dashboard, PDF reports, e-mail notifications, history.
