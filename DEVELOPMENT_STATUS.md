@@ -11,6 +11,7 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 03 — Consent ledger (grant/list/revoke), job cancellation on revoke, deletion workflows (discovery data / all personal data / account), storage abstraction; ledger-trigger bug found on PostgreSQL and fixed in migration 0003 (57 tests)
 - [x] Task 04 — Angular 22 app: Material + Tailwind theme, layouts, auth interceptor with refresh, guards, landing page (pricing from API), legal pages, login/MFA/register/verify/forgot/reset screens (11 frontend tests, verified live through the dev proxy)
 - [x] Task 05 — Brand palette (#5C7E8F / #A2A2A2 / #D4DDE2 / #FFFFFF): generated Material M3 theme, Tailwind brand tokens, all accents migrated, accessible text shades
+- [x] Task 06 — Brand mark (lens framing a profile) as SVG master; favicon.svg/.ico, apple-touch and PWA icons incl. maskable, web manifest, logo component and e-mail header updated
 
 ## In progress
 - Phase 1 — Foundation

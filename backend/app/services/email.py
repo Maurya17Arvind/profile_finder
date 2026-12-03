@@ -59,6 +59,8 @@ def _layout(title: str, body_html: str, action_url: str | None = None, action_la
     )
     return (
         '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1f2d34">'
+        f'<img src="{escape(get_settings().frontend_url)}/brand/icon-192.png" width="40" height="40" '
+        'alt="ProfileFinder AI" style="border-radius:10px;display:block;margin-bottom:16px">'
         f'<h2 style="color:#3f5764">{escape(title)}</h2>{body_html}{button}'
         '<p style="color:#6b7b84;font-size:12px">ProfileFinder AI — consent-based profile discovery.</p></div>'
     )

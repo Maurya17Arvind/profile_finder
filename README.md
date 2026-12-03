@@ -1,3 +1,5 @@
+<img src="frontend/public/brand/logo.svg" alt="ProfileFinder AI" height="48">
+
 # ProfileFinder AI
 
 Consent-based SaaS that helps people discover and organise **their own** public social
