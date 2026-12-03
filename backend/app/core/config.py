@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     consent_policy_version: str = "2026-12-01"
     consent_default_ttl_days: int = 90
 
+    # --- Discovery ---------------------------------------------------------------
+    discovery_fetch_timeout_seconds: float = 10.0
+    discovery_fetch_max_bytes: int = 1_000_000
+
     # --- Storage -----------------------------------------------------------------
     storage_backend: Literal["local", "s3"] = "local"
     local_storage_path: str = "var/storage"
