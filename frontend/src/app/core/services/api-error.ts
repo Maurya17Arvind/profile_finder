@@ -32,7 +32,13 @@ export function parseApiError(err: unknown): ParsedApiError {
     return {
       status: err.status,
       code: 'http_error',
-      message: err.status >= 500 ? 'Something went wrong on our side. Please try again.' : err.message,
+      // Never surface Angular's raw "Http failure response for <url>" text to users.
+      message:
+        err.status >= 500
+          ? 'Something went wrong on our side. Please try again.'
+          : err.status === 404
+            ? 'That item could not be found. It may have been removed.'
+            : `The request could not be completed (error ${err.status}).`,
       fieldErrors: {},
     };
   }

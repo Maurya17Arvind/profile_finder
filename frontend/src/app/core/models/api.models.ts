@@ -117,3 +117,62 @@ export interface DeletionRequest {
   processed_at: string | null;
   details: Record<string, unknown>;
 }
+
+// --------------------------------------------------------------------- account / dashboard
+export type JobStatus = 'queued' | 'running' | 'completed' | 'partially_completed' | 'failed' | 'cancelled';
+
+export interface PlanUsage {
+  plan_id: 'free' | 'pro' | 'business';
+  plan_name: string;
+  status: 'active' | 'trialing' | 'past_due' | 'cancelled' | 'incomplete';
+  jobs_used: number;
+  jobs_limit: number;
+  connected_accounts_used: number;
+  connected_accounts_limit: number;
+  platforms_per_job: number;
+  period_start: string;
+  resets_at: string;
+}
+
+export interface DashboardStats {
+  discovery_jobs: number;
+  profiles_found: number;
+  profiles_confirmed: number;
+  profiles_pending_review: number;
+  active_consents: number;
+  connected_accounts: number;
+  reports_ready: number;
+}
+
+export interface SecuritySummary {
+  email_verified: boolean;
+  mfa_enabled: boolean;
+  active_sessions: number;
+  last_login_at: string | null;
+}
+
+export interface RecentJob {
+  id: string;
+  subject_name: string;
+  status: JobStatus;
+  platforms: Platform[];
+  created_at: string;
+  completed_at: string | null;
+  profiles_found: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  action: string;
+  created_at: string;
+  ip_address: string | null;
+}
+
+export interface DashboardOverview {
+  user: User;
+  plan: PlanUsage;
+  stats: DashboardStats;
+  security: SecuritySummary;
+  recent_jobs: RecentJob[];
+  recent_activity: ActivityItem[];
+}

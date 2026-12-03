@@ -135,3 +135,24 @@ def test_account_deletion_redacts_ledger_on_postgres(pg_client):
     owner.dispose()
     assert names and all(n is None for n in names)
     assert status == "deleted"
+
+
+def test_dashboard_overview_on_postgres(pg_client):
+    _, alice = _new_user(pg_client)
+    grant = {
+        "subject_relationship": "self",
+        "subject_name": "Alice Example",
+        "scope": {"platforms": ["youtube"], "allow_photo_analysis": False},
+        "confirms_identity_or_authorization": True,
+        "confirms_lawful_use": True,
+    }
+    assert pg_client.post("/api/v1/consent", headers=alice, json=grant).status_code == 201
+    _, bob = _new_user(pg_client)
+
+    a = pg_client.get("/api/v1/account/overview", headers=alice).json()
+    b = pg_client.get("/api/v1/account/overview", headers=bob).json()
+    assert a["stats"]["active_consents"] == 1 and a["plan"]["plan_id"] == "free"
+    assert a["security"]["active_sessions"] == 1
+    assert a["recent_activity"][0]["action"] == "consent.granted"
+    assert b["stats"]["active_consents"] == 0
+    assert all(x["action"] != "consent.granted" for x in b["recent_activity"])
