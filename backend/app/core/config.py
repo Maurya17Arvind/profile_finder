@@ -24,6 +24,8 @@ class Settings(BaseSettings):
 
     # --- Database / cache --------------------------------------------------------
     database_url: str = "postgresql+psycopg://profilefinder:profilefinder@localhost:5432/profilefinder"
+    # Schema-owner connection used only by Alembic (falls back to DATABASE_URL).
+    migration_database_url: str = ""
     redis_url: str = "redis://localhost:6379/0"
 
     # --- Security ----------------------------------------------------------------
@@ -44,6 +46,13 @@ class Settings(BaseSettings):
     # --- Consent -----------------------------------------------------------------
     consent_policy_version: str = "2026-12-01"
     consent_default_ttl_days: int = 90
+
+    # --- Storage -----------------------------------------------------------------
+    storage_backend: Literal["local", "s3"] = "local"
+    local_storage_path: str = "var/storage"
+    s3_bucket: str = ""
+    s3_kms_key_id: str = ""
+    aws_region: str = "ap-south-1"
 
     # --- Email -------------------------------------------------------------------
     smtp_host: str = "localhost"

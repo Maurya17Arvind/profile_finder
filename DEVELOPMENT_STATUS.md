@@ -8,12 +8,13 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 00 — Project structure & architecture docs
 - [x] Task 01 — FastAPI foundation, 14-table schema, Alembic migrations, PostgreSQL RLS + append-only ledgers (tested on PostgreSQL 17)
 - [x] Task 02 — Authentication: register, e-mail verification, login with lockout, TOTP MFA, rotating refresh tokens with reuse detection, password reset/change, rate limiting, audit log (36 tests)
+- [x] Task 03 — Consent ledger (grant/list/revoke), job cancellation on revoke, deletion workflows (discovery data / all personal data / account), storage abstraction; ledger-trigger bug found on PostgreSQL and fixed in migration 0003 (57 tests)
 
 ## In progress
 - Phase 1 — Foundation
 
 ## Pending (by phase)
-- **Phase 1:** consent management, Angular app, dashboard UI, Docker Compose.
+- **Phase 1:** Angular app, dashboard UI, Docker Compose.
 - **Phase 2:** Agent orchestrator, discovery workflow, Redis + Celery, platform adapter framework.
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.
