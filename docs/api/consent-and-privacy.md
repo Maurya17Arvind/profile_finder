@@ -16,6 +16,13 @@ Requires a verified e-mail.
 }
 ```
 
+## `POST /api/v1/consent/preview` → 200 `ConsentPreview`
+Body: the same as `POST /consent` without the two `confirms_*` attestations. Returns
+`{statement, policy_version, expires_at}`: the exact statement a grant with this scope would
+record. Nothing is stored. The UI shows it before the user attests, so the wording has a
+single source of truth on the server. Validation (e.g. `authorization_reference` for an
+authorised subject) is identical to a grant.
+
 ## `GET /api/v1/consent` → 200
 ```json
 { "active": [ConsentRecord], "history": [ConsentRecord], "policy_version": "2026-12-01" }

@@ -22,7 +22,7 @@ from app.models.enums import (
     JobStatus,
     SubjectRelationship,
 )
-from app.schemas.consent import ConsentGrantRequest
+from app.schemas.consent import ConsentDraft, ConsentGrantRequest
 from app.services.audit import record_audit
 
 logger = logging.getLogger("profilefinder.consent")
@@ -40,7 +40,7 @@ def _aware(dt: datetime | None) -> datetime | None:
     return dt
 
 
-def build_statement(req: ConsentGrantRequest, policy_version: str) -> str:
+def build_statement(req: ConsentDraft, policy_version: str) -> str:
     platforms = ", ".join(p.value for p in req.scope.platforms)
     if req.subject_relationship == SubjectRelationship.SELF:
         who = f"I, {req.subject_name}, am the person whose profiles will be discovered"

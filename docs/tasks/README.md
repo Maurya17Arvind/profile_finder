@@ -14,5 +14,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 06 | [Logo, favicon & app icons](06-brand-logo.md) | `feature/brand-logo` | 1 | Done |
 | 07 | [Dashboard](07-dashboard.md) | `feature/dashboard` | 1 | Done |
 | 08 | [Account settings](08-account-settings.md) | `feature/account-settings` | 1 | Done |
+| 09 | [Consent page](09-consent-page.md) | `feature/consent-page` | 1 | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

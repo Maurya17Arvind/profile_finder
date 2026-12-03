@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,8 +14,10 @@ from app.models import DeletionRequest, User
 from app.models.enums import DeletionScope, DeletionStatus
 from app.schemas.consent import (
     ActiveConsentOut,
+    ConsentDraft,
     ConsentGrantRequest,
     ConsentOverview,
+    ConsentPreview,
     ConsentRecordOut,
     ConsentRevokeRequest,
     RevokeResult,
@@ -35,6 +37,17 @@ def grant_consent(
     info: ClientInfo = Depends(client_info),
 ):
     return consent_service.grant_discovery_consent(db, user, body, info.ip, info.user_agent)
+
+
+@consent_router.post("/preview", response_model=ConsentPreview)
+def preview_consent(body: ConsentDraft, user: User = Depends(get_current_user)):
+    """The exact statement that granting this draft would record. Nothing is stored."""
+    version = get_settings().consent_policy_version
+    return ConsentPreview(
+        statement=consent_service.build_statement(body, version),
+        policy_version=version,
+        expires_at=datetime.now(UTC) + timedelta(days=body.expires_in_days),
+    )
 
 
 @consent_router.get("", response_model=ConsentOverview)
