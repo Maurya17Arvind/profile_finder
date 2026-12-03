@@ -61,17 +61,26 @@ def _delete_jobs(db: Session, user_id: uuid.UUID, consent_ids: list[uuid.UUID] |
     jobs = list(db.scalars(q))
     keys: list[str] = []
     for job in jobs:
-        for report in db.scalars(select(Report).where(Report.job_id == job.id)):
-            if report.storage_key:
-                keys.append(report.storage_key)
-            db.delete(report)
-        if job.upload_id:
-            upload = db.get(Upload, job.upload_id)
-            if upload is not None:
-                keys.append(upload.storage_key)
-                db.delete(upload)
-        db.delete(job)  # ORM cascade removes profiles, evidence and events
+        keys += delete_job_data(db, job)
     return len(jobs), keys
+
+
+def delete_job_data(db: Session, job: DiscoveryJob) -> list[str]:
+    """Delete one job with its reports, upload, profiles, evidence and events. Returns the
+    storage keys of files to remove once the transaction is safe to commit."""
+    keys: list[str] = []
+    for report in db.scalars(select(Report).where(Report.job_id == job.id)):
+        if report.storage_key:
+            keys.append(report.storage_key)
+        db.delete(report)
+    if job.upload_id:
+        upload = db.get(Upload, job.upload_id)
+        if upload is not None:
+            keys.append(upload.storage_key)
+            db.delete(upload)
+    db.delete(job)  # ORM cascade removes profiles, evidence and events
+    db.flush()
+    return keys
 
 
 def _delete_uploads(db: Session, user_id: uuid.UUID) -> list[str]:

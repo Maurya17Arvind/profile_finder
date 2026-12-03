@@ -229,22 +229,27 @@ def cancel_jobs_for_consents(
             )
         )
     )
-    now = _now()
     for job in jobs:
-        job.status = JobStatus.CANCELLED
-        job.cancelled_at = now
-        db.add(
-            JobEvent(
-                job_id=job.id,
-                user_id=user_id,
-                event_type="job.cancelled",
-                level=EventLevel.WARNING,
-                message=message,
-            )
-        )
-        if job.task_id:
-            _revoke_task(job.task_id)
+        cancel_job(db, job, message)
     return [j.id for j in jobs]
+
+
+def cancel_job(db: Session, job: DiscoveryJob, message: str) -> None:
+    """Mark an active job cancelled and ask Celery to drop its task. A running worker
+    notices the new status at its next checkpoint and stops."""
+    job.status = JobStatus.CANCELLED
+    job.cancelled_at = _now()
+    db.add(
+        JobEvent(
+            job_id=job.id,
+            user_id=job.user_id,
+            event_type="job.cancelled",
+            level=EventLevel.WARNING,
+            message=f"Discovery stopped: {message}",
+        )
+    )
+    if job.task_id:
+        _revoke_task(job.task_id)
 
 
 def _revoke_task(task_id: str) -> None:
