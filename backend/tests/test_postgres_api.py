@@ -156,3 +156,35 @@ def test_dashboard_overview_on_postgres(pg_client):
     assert a["recent_activity"][0]["action"] == "consent.granted"
     assert b["stats"]["active_consents"] == 0
     assert all(x["action"] != "consent.granted" for x in b["recent_activity"])
+
+
+def test_email_change_on_postgres(pg_client):
+    """Confirm runs unauthenticated (tenant from the token) and checks uniqueness across
+    tenants (system context); both must work as the restricted RLS role."""
+    import re
+
+    from app.services import email as mailer
+
+    email, headers = _new_user(pg_client)
+    other, _ = _new_user(pg_client)
+    new = f"pg-new-{uuid.uuid4().hex[:8]}@example.com"
+    pg_client.emails.append(new)
+
+    # Taken address: same 202, no link.
+    change = "/api/v1/auth/email-change"
+    taken = pg_client.post(change, headers=headers, json={"new_email": other, "password": "Correct-horse-42"})
+    assert taken.status_code == 202
+    assert not any("confirm-email-change" in m.text for m in mailer.outbox if m.to == other)
+
+    res = pg_client.post(change, headers=headers, json={"new_email": new, "password": "Correct-horse-42"})
+    assert res.status_code == 202, res.text
+    token = next(
+        re.search(r"confirm-email-change\?token=([\w\-.]+)", m.text).group(1)
+        for m in reversed(mailer.outbox)
+        if m.to == new
+    )
+    pg_client.cookies.clear()
+    assert pg_client.post("/api/v1/auth/email-change/confirm", json={"token": token}).status_code == 200
+    assert pg_client.post("/api/v1/auth/login", json={"email": new, "password": "Correct-horse-42"}).status_code == 200
+    old_login = pg_client.post("/api/v1/auth/login", json={"email": email, "password": "Correct-horse-42"})
+    assert old_login.status_code == 401

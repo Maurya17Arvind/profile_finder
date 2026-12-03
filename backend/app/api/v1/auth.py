@@ -12,6 +12,7 @@ from app.models import User
 from app.schemas.auth import (
     AuthResponse,
     ChangePasswordRequest,
+    EmailChangeRequest,
     EmailRequest,
     LoginRequest,
     MessageResponse,
@@ -179,6 +180,31 @@ def change_password(
     auth_service.change_password(db, user, body.current_password, body.new_password, info.ip)
     _clear_refresh_cookie(response)
     return MessageResponse(message="Password changed. Please sign in again.")
+
+
+@router.post("/email-change", status_code=status.HTTP_202_ACCEPTED, response_model=MessageResponse)
+def request_email_change(
+    body: EmailChangeRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    _limit("email-change", info, str(user.id))
+    auth_service.request_email_change(db, user, body.new_email, body.password, info.ip)
+    return MessageResponse(
+        message=f"If {body.new_email} can be used, a confirmation link has been sent to it. "
+        "Your address will not change until you open that link."
+    )
+
+
+@router.post("/email-change/confirm", response_model=MessageResponse)
+def confirm_email_change(
+    body: TokenRequest, response: Response, db: Session = Depends(get_db), info: ClientInfo = Depends(client_info)
+):
+    _limit("email-change-confirm", info)
+    user = auth_service.confirm_email_change(db, body.token, info.ip)
+    _clear_refresh_cookie(response)
+    return MessageResponse(message=f"Your e-mail address is now {user.email}. Please sign in again.")
 
 
 @router.get("/sessions", response_model=list[SessionOut])

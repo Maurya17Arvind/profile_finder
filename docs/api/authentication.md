@@ -20,7 +20,9 @@ All errors use the envelope:
 | POST | `/forgot-password` | – | `email` | `202 {message}` |
 | POST | `/reset-password` | – | `token, password, confirm_password` | `200 {message}` |
 | GET | `/me` | Bearer | – | `200 UserOut` |
-| PATCH | `/me` | Bearer | `full_name` (e-mail and role are not editable) | `200 UserOut` |
+| PATCH | `/me` | Bearer | `full_name` (e-mail and role are not editable here) | `200 UserOut` |
+| POST | `/email-change` | Bearer | `new_email, password` | `202 {message}`: link (1 h, single use) to the new address, masked notice to the old one; same response if the address is taken |
+| POST | `/email-change/confirm` | – | `token` | `200 {message}`: e-mail updated and verified, every session revoked, refresh cookie cleared; `409 email_taken` |
 | POST | `/change-password` | Bearer | `current_password, new_password` | `200 {message}` |
 | GET | `/sessions` | Bearer | – | `200 SessionOut[]` |
 | DELETE | `/sessions/{id}` | Bearer | – | `200 {message}`: signs that device out (clears the cookie if it is the current one); `404 session_not_found` for unknown, revoked or other users' sessions |
@@ -38,5 +40,5 @@ All errors use the envelope:
 
 Error codes: `validation_error` (422), `invalid_credentials` (401), `email_not_verified` (403),
 `account_locked` (403), `invalid_token` (400/401), `invalid_refresh_token` (401),
-`csrf_check_failed` (403), `invalid_mfa_code` (400/401), `invalid_password` (400), `session_not_found` (404),
+`csrf_check_failed` (403), `invalid_mfa_code` (400/401), `invalid_password` (400), `same_email` (400), `email_taken` (409), `session_not_found` (404),
 `rate_limited` (429).

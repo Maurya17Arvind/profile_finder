@@ -55,19 +55,6 @@ import { Alert } from '../../shared/components/alert';
             </mat-form-field>
           </div>
 
-          <div>
-            <p class="text-sm font-medium text-slate-700">E-mail address</p>
-            <p class="mt-1 flex items-center gap-2 text-sm text-slate-900">
-              {{ user.email }}
-              @if (user.is_email_verified) {
-                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
-                  <svg lucideBadgeCheck class="h-3.5 w-3.5"></svg> Verified
-                </span>
-              }
-            </p>
-            <p class="mt-1 text-xs text-slate-500">Your e-mail is your sign-in identity. Contact support to change it.</p>
-          </div>
-
           <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
             <button mat-button type="button" (click)="reset()" [disabled]="form.pristine || saving()">Cancel</button>
             <button mat-flat-button type="submit" [disabled]="form.pristine || saving()">
@@ -78,6 +65,67 @@ import { Alert } from '../../shared/components/alert';
             </button>
           </div>
         </form>
+      </section>
+
+      <section class="pf-card mt-6 p-6" aria-labelledby="email-heading">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="email-heading" class="text-base font-semibold text-slate-900">E-mail address</h2>
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-900">
+              {{ user.email }}
+              @if (user.is_email_verified) {
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                  <svg lucideBadgeCheck class="h-3.5 w-3.5"></svg> Verified
+                </span>
+              }
+            </p>
+            <p class="mt-1 text-xs text-slate-500">You sign in with this address, and security notices are sent to it.</p>
+          </div>
+          @if (!emailOpen()) {
+            <button mat-stroked-button type="button" (click)="openEmailChange()">Change</button>
+          }
+        </div>
+
+        @if (emailSent(); as sent) {
+          <div class="mt-4"><app-alert tone="info">{{ sent }}</app-alert></div>
+        }
+
+        @if (emailOpen()) {
+          <form class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4" [formGroup]="emailForm" (ngSubmit)="requestEmailChange()" novalidate>
+            <p class="mb-3 text-sm text-slate-700">
+              We'll send a confirmation link to the new address. Your address won't change until you open it, and
+              every device will then be signed out.
+            </p>
+            @if (emailError(); as e) { <div class="mb-3"><app-alert tone="error">{{ e }}</app-alert></div> }
+            <div class="grid items-start gap-x-4 sm:grid-cols-2">
+              <mat-form-field>
+                <mat-label>New e-mail address</mat-label>
+                <input matInput type="email" formControlName="new_email" autocomplete="email" required />
+                @if (emailForm.controls.new_email.hasError('server')) {
+                  <mat-error>{{ emailForm.controls.new_email.getError('server') }}</mat-error>
+                } @else {
+                  <mat-error>Enter a valid e-mail address</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Current password</mat-label>
+                <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+                @if (emailForm.controls.password.hasError('server')) {
+                  <mat-error>{{ emailForm.controls.password.getError('server') }}</mat-error>
+                } @else {
+                  <mat-error>Enter your current password</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button mat-button type="button" (click)="emailOpen.set(false)">Cancel</button>
+              <button mat-flat-button type="submit" [disabled]="emailBusy()">
+                @if (emailBusy()) { <mat-spinner diameter="18" class="mr-2 inline-block" /> }
+                Send confirmation link
+              </button>
+            </div>
+          </form>
+        }
       </section>
     }
   `,
@@ -99,6 +147,51 @@ export class ProfileSettings {
     effect(() => {
       const user = this.auth.user();
       if (user && this.form.pristine) this.form.reset({ full_name: user.full_name });
+    });
+  }
+
+  // ------------------------------------------------------------------ e-mail change
+  protected readonly emailOpen = signal(false);
+  protected readonly emailBusy = signal(false);
+  protected readonly emailError = signal<string | null>(null);
+  protected readonly emailSent = signal<string | null>(null);
+  protected readonly emailForm = this.fb.group({
+    new_email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+
+  protected openEmailChange(): void {
+    this.emailForm.reset();
+    this.emailError.set(null);
+    this.emailSent.set(null);
+    this.emailOpen.set(true);
+  }
+
+  protected requestEmailChange(): void {
+    this.emailError.set(null);
+    if (this.emailForm.invalid) {
+      this.emailForm.markAllAsTouched();
+      return;
+    }
+    const { new_email, password } = this.emailForm.getRawValue();
+    this.emailBusy.set(true);
+    this.auth.requestEmailChange(new_email.trim(), password).subscribe({
+      next: (r) => {
+        this.emailBusy.set(false);
+        this.emailOpen.set(false);
+        this.emailSent.set(`${r.message} The link expires in 1 hour.`);
+      },
+      error: (err) => {
+        const parsed = parseApiError(err);
+        this.emailBusy.set(false);
+        if (parsed.code === 'invalid_password') {
+          this.emailForm.controls.password.setErrors({ server: parsed.message });
+        } else if (parsed.code === 'same_email' || parsed.fieldErrors['new_email']) {
+          this.emailForm.controls.new_email.setErrors({ server: parsed.fieldErrors['new_email'] ?? parsed.message });
+        } else {
+          this.emailError.set(parsed.message);
+        }
+      },
     });
   }
 

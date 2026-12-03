@@ -16,12 +16,12 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 08 — Account settings: profile, password change, TOTP 2FA with server-rendered QR, per-device sign-out, data deletion and account deletion (`PATCH /auth/me`, `DELETE /auth/sessions/{id}`; 71 backend tests + browser E2E)
 - [x] Task 09 — Consent page: active consents with revoke / revoke all (optional data deletion), append-only ledger view, grant form with live server-rendered statement preview (`POST /consent/preview`; 73 backend / 19 frontend tests + browser E2E)
 - [x] Task 10 — Docker Compose stack (Postgres + RLS role, Redis, Mailpit, migrate, API, nginx web with strict CSP), non-root images; verified clean bootstrap, data migration and both browser E2E suites with zero CSP violations
+- [x] Task 11 — E-mail address change: password-confirmed request, single-use link to the new address, masked notice to the old one, no account enumeration, all sessions revoked on confirm (`POST /auth/email-change`, `/confirm`; 81 backend / 19 frontend tests + browser E2E)
 
 ## In progress
-- Phase 1 — Foundation
+- Phase 1 — Foundation is complete; Phase 2 not started
 
 ## Pending (by phase)
-- **Phase 1:** e-mail address change (with re-verification).
 - **Phase 2:** Agent orchestrator, discovery workflow, Redis + Celery, platform adapter framework.
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.

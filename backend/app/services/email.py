@@ -101,3 +101,71 @@ def send_password_reset_email(to: str, name: str, token: str) -> None:
         "Reset password",
     )
     send_email(to, "Reset your ProfileFinder AI password", text, html)
+
+
+def mask_email(email: str) -> str:
+    """a***@example.com: enough to recognise, not enough to harvest."""
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}"
+
+
+def send_email_change_verification(to: str, name: str, token: str) -> None:
+    url = f"{get_settings().frontend_url}/auth/confirm-email-change?token={token}"
+    text = (
+        f"Hi {name},\n\nConfirm this as the new e-mail address for your ProfileFinder AI account:\n{url}\n\n"
+        "The link expires in 1 hour. Your address will not change until you open it.\n"
+        "If you didn't request this, ignore this e-mail."
+    )
+    html = _layout(
+        "Confirm your new e-mail",
+        f"<p>Hi {escape(name)},</p><p>Confirm this as the new e-mail address for your ProfileFinder AI account. "
+        "The link expires in 1 hour. Your address will not change until you open it.</p>",
+        url,
+        "Confirm new e-mail",
+    )
+    send_email(to, "Confirm your new ProfileFinder AI e-mail address", text, html)
+
+
+def send_email_change_requested_notice(to: str, name: str, new_masked: str) -> None:
+    text = (
+        f"Hi {name},\n\nSomeone (hopefully you) asked to change your ProfileFinder AI e-mail address to {new_masked}.\n"
+        "Nothing changes unless the link sent to the new address is opened.\n"
+        "If this wasn't you, change your password now. Doing so also cancels the request."
+    )
+    html = _layout(
+        "E-mail change requested",
+        f"<p>Hi {escape(name)},</p><p>Someone (hopefully you) asked to change your ProfileFinder AI e-mail address "
+        f"to <strong>{escape(new_masked)}</strong>. Nothing changes unless the link sent to the new address is opened.</p>"
+        "<p>If this wasn't you, change your password now. Doing so also cancels the request.</p>",
+        f"{get_settings().frontend_url}/app/settings/security",
+        "Review security",
+    )
+    send_email(to, "Your ProfileFinder AI e-mail change request", text, html)
+
+
+def send_email_changed_notice(to: str, name: str, new_masked: str) -> None:
+    text = (
+        f"Hi {name},\n\nThe e-mail address on your ProfileFinder AI account was changed to {new_masked}, "
+        "and every device was signed out.\nIf this wasn't you, reply to this e-mail immediately so we can help."
+    )
+    html = _layout(
+        "Your e-mail address was changed",
+        f"<p>Hi {escape(name)},</p><p>The e-mail address on your ProfileFinder AI account was changed to "
+        f"<strong>{escape(new_masked)}</strong>, and every device was signed out.</p>"
+        "<p>If this wasn't you, reply to this e-mail immediately so we can help.</p>",
+    )
+    send_email(to, "Your ProfileFinder AI e-mail address was changed", text, html)
+
+
+def send_email_in_use_notice(to: str) -> None:
+    url = f"{get_settings().frontend_url}/auth/login"
+    text = (
+        "Someone tried to change their ProfileFinder AI account to use this e-mail address, but it already "
+        f"belongs to an account. Nothing was changed.\nSign in: {url}\nIf this wasn't you, you can ignore this message."
+    )
+    send_email(
+        to,
+        "This e-mail address is already registered",
+        text,
+        _layout("Address already registered", f"<p>{escape(text)}</p>", url, "Sign in"),
+    )
