@@ -1,0 +1,108 @@
+@if (!mfaToken()) {
+  <h1 class="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+  <p class="mt-2 text-sm text-slate-600">
+    New to ProfileFinder AI?
+    <a routerLink="/auth/register" class="font-semibold text-indigo-600 hover:text-indigo-500">Create an account</a>
+  </p>
+
+  <div class="mt-6 space-y-3">
+    @if (expired()) {
+      <app-alert tone="warning">Your session expired. Please sign in again.</app-alert>
+    }
+    @if (info()) {
+      <app-alert tone="success">{{ info() }}</app-alert>
+    }
+    @if (error()) {
+      <app-alert tone="error">
+        {{ error() }}
+        @if (errorCode() === 'email_not_verified') {
+          <button type="button" class="ml-1 font-semibold underline" (click)="resendVerification()">
+            Resend verification e-mail
+          </button>
+        }
+        @if (errorCode() === 'account_locked') {
+          <a routerLink="/auth/forgot-password" class="ml-1 font-semibold underline">Reset your password</a>
+        }
+      </app-alert>
+    }
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4" novalidate>
+    <mat-form-field>
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" required />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>E-mail is required</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>Enter a valid e-mail address</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Password</mat-label>
+      <input
+        matInput
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        required
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="showPassword.set(!showPassword())"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+      >
+        @if (showPassword()) { <svg lucideEyeOff class="h-5 w-5"></svg> } @else { <svg lucideEye class="h-5 w-5"></svg> }
+      </button>
+      @if (form.controls.password.hasError('required')) {
+        <mat-error>Password is required</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="flex justify-end">
+      <a routerLink="/auth/forgot-password" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+        Forgot password?
+      </a>
+    </div>
+
+    <button mat-flat-button type="submit" class="!h-11 w-full" [disabled]="loading()">
+      @if (loading()) { <mat-spinner diameter="20" class="mr-2 inline-block" /> }
+      Sign in
+    </button>
+  </form>
+} @else {
+  <div class="grid h-12 w-12 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+    <svg lucideKeyRound class="h-6 w-6"></svg>
+  </div>
+  <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Two-factor authentication</h1>
+  <p class="mt-2 text-sm text-slate-600">Enter the 6-digit code from your authenticator app.</p>
+
+  @if (error()) {
+    <div class="mt-6"><app-alert tone="error">{{ error() }}</app-alert></div>
+  }
+
+  <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="mt-6 space-y-4" novalidate>
+    <mat-form-field>
+      <mat-label>Authentication code</mat-label>
+      <input
+        matInput
+        formControlName="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        class="tracking-[0.4em]"
+        required
+      />
+      @if (mfaForm.controls.code.invalid) {
+        <mat-error>Enter the 6-digit code</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="submit" class="!h-11 w-full" [disabled]="loading()">
+      @if (loading()) { <mat-spinner diameter="20" class="mr-2 inline-block" /> }
+      Verify and sign in
+    </button>
+    <button mat-button type="button" class="w-full" (click)="cancelMfa()">Use a different account</button>
+  </form>
+}
