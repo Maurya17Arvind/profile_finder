@@ -91,3 +91,12 @@ def test_public_plans_catalogue(client):
     assert set(plans) == {"free", "pro", "business"}
     assert set(plans["pro"]["prices"]) == {"INR", "USD"}
     assert "provider_price_env" not in plans["pro"]
+
+
+def test_cors_origins_accepts_comma_separated_and_json(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:4300, https://app.example.com")
+    assert Settings().cors_origins == ["http://localhost:4300", "https://app.example.com"]
+    monkeypatch.setenv("CORS_ORIGINS", '["https://a.example.com"]')
+    assert Settings().cors_origins == ["https://a.example.com"]
