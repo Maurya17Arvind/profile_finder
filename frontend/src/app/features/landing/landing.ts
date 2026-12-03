@@ -67,7 +67,7 @@ export class Landing {
   /** Static illustration for the hero card — clearly labelled as not real data. */
   protected readonly previewRows = [
     { p: PLATFORMS[0], user: '@your-channel', status: 'VERIFIED', tone: 'bg-emerald-50 text-emerald-700' },
-    { p: PLATFORMS[1], user: 'your-name', status: 'STRONG CROSS-LINK', tone: 'bg-blue-50 text-blue-700' },
+    { p: PLATFORMS[1], user: 'your-name', status: 'STRONG CROSS-LINK', tone: 'bg-brand-50 text-brand-700' },
     { p: PLATFORMS[7], user: 'u/yourname', status: 'UNCONFIRMED', tone: 'bg-amber-50 text-amber-700' },
     { p: PLATFORMS[2], user: '—', status: 'UNAVAILABLE', tone: 'bg-slate-100 text-slate-600' },
   ];

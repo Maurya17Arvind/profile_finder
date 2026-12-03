@@ -48,7 +48,7 @@ interface NavItem {
           } @else {
             <a
               [routerLink]="item.path"
-              routerLinkActive="!bg-indigo-50 !text-indigo-700"
+              routerLinkActive="!bg-brand-50 !text-brand-700"
               #rla="routerLinkActive"
               [attr.aria-current]="rla.isActive ? 'page' : null"
               (click)="navigate.emit()"
@@ -68,7 +68,7 @@ interface NavItem {
           </div>
         }
       </nav>
-      <div class="m-3 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50 p-4 text-xs text-slate-600">
+      <div class="m-3 rounded-xl bg-gradient-to-br from-brand-50 to-brand-100 p-4 text-xs text-slate-600">
         <p class="font-semibold text-slate-800">Privacy first</p>
         <p class="mt-1">No facial recognition. Consent can be revoked at any time.</p>
       </div>

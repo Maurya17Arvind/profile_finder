@@ -1,10 +1,30 @@
 @import "tailwindcss";
 
+/*
+ * Brand palette
+ *   #5C7E8F  slate blue  → brand-500 (primary accent)
+ *   #A2A2A2  grey        → ash (borders / decoration only: too light for text)
+ *   #D4DDE2  mist        → brand-200 / mist (soft fills, borders)
+ *   #FFFFFF  white       → surfaces
+ * Darker brand shades (600–900) are derived from #5C7E8F for accessible text and links.
+ */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+
+  --color-brand-50: #f3f6f8;
+  --color-brand-100: #e8eef1;
+  --color-brand-200: #d4dde2;
+  --color-brand-300: #b3c4cd;
+  --color-brand-400: #86a1af;
+  --color-brand-500: #5c7e8f;
+  --color-brand-600: #4d6a79;
+  --color-brand-700: #3f5764;
+  --color-brand-800: #33464f;
+  --color-brand-900: #26343b;
+
+  --color-mist: #d4dde2;
+  --color-ash: #a2a2a2;
+
+  /* Neutral border tone aligned with the palette. */
+  --color-slate-200: #d4dde2;
 }
