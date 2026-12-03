@@ -12,12 +12,13 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 04 — Angular 22 app: Material + Tailwind theme, layouts, auth interceptor with refresh, guards, landing page (pricing from API), legal pages, login/MFA/register/verify/forgot/reset screens (11 frontend tests, verified live through the dev proxy)
 - [x] Task 05 — Brand palette (#5C7E8F / #A2A2A2 / #D4DDE2 / #FFFFFF): generated Material M3 theme, Tailwind brand tokens, all accents migrated, accessible text shades
 - [x] Task 06 — Brand mark (lens framing a profile) as SVG master; favicon.svg/.ico, apple-touch and PWA icons incl. maskable, web manifest, logo component and e-mail header updated
+- [x] Task 07 — Data-driven dashboard: `GET /account/overview` (plan usage, stats, security, recent jobs/activity; RLS-tested on PostgreSQL), KPI tiles, usage meters, getting-started checklist (65 backend / 17 frontend tests)
 
 ## In progress
 - Phase 1 — Foundation
 
 ## Pending (by phase)
-- **Phase 1:** dashboard UI, Docker Compose.
+- **Phase 1:** account settings (profile, security, sessions, privacy), consent page, Docker Compose.
 - **Phase 2:** Agent orchestrator, discovery workflow, Redis + Celery, platform adapter framework.
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.

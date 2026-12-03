@@ -1,0 +1,245 @@
+<div class="mx-auto max-w-7xl">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ greeting() }}</h1>
+      <p class="mt-1 text-sm text-slate-600">An overview of your profiles, consent and account security.</p>
+    </div>
+    <div class="flex gap-2">
+      <a mat-stroked-button routerLink="/app/consent">
+        <svg lucideShieldCheck class="mr-1 inline h-4 w-4"></svg>
+        Manage consent
+      </a>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <div class="mt-6">
+      <app-alert tone="error">
+        <p>{{ message }}</p>
+        <button type="button" class="mt-1 inline-flex items-center gap-1 font-semibold underline" (click)="load()">
+          <svg lucideRefreshCw class="h-4 w-4"></svg> Try again
+        </button>
+      </app-alert>
+    </div>
+  }
+
+  @if (loading() && !data()) {
+    <!-- Skeleton keeps the layout stable while the overview loads. -->
+    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-busy="true" aria-label="Loading dashboard">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="pf-card h-28 animate-pulse bg-slate-50"></div>
+      }
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="pf-card h-72 animate-pulse lg:col-span-2"></div>
+      <div class="pf-card h-72 animate-pulse"></div>
+    </div>
+  }
+
+  @if (data(); as d) {
+    <!-- KPI row -->
+    <section class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Key figures">
+      @for (t of tiles(); track t.label) {
+        <div class="pf-card p-5">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-medium text-slate-600">{{ t.label }}</p>
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand-700">
+              <svg [lucideIcon]="t.icon" class="h-4 w-4"></svg>
+            </span>
+          </div>
+          <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{{ compact(t.value) }}</p>
+          <p class="mt-1 truncate text-xs text-slate-500">{{ t.hint }}</p>
+        </div>
+      }
+    </section>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <!-- Main column -->
+      <div class="space-y-6 lg:col-span-2">
+        @if (checklistDone() < checklist().length) {
+          <section class="pf-card p-6" aria-labelledby="getting-started">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 id="getting-started" class="text-base font-semibold text-slate-900">Getting started</h2>
+                <p class="text-sm text-slate-600">{{ checklistDone() }} of {{ checklist().length }} steps complete</p>
+              </div>
+              <div class="w-32" aria-hidden="true">
+                <div class="h-2 overflow-hidden rounded-full bg-brand-100">
+                  <div class="h-full rounded-full bg-brand-500" [style.width.%]="(checklistDone() / checklist().length) * 100"></div>
+                </div>
+              </div>
+            </div>
+            <ol class="mt-4 divide-y divide-slate-100">
+              @for (step of checklist(); track step.label) {
+                <li class="flex items-start gap-3 py-3">
+                  @if (step.done) {
+                    <svg lucideCircleCheck class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-label="Done"></svg>
+                  } @else {
+                    <svg lucideCircle class="mt-0.5 h-5 w-5 shrink-0 text-slate-300" aria-label="To do"></svg>
+                  }
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium" [class.text-slate-500]="step.done" [class.line-through]="step.done" [class.text-slate-900]="!step.done">
+                      {{ step.label }}
+                    </p>
+                    <p class="text-xs text-slate-500">{{ step.detail }}</p>
+                  </div>
+                  @if (!step.done) {
+                    @if (step.soon) {
+                      <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Soon</span>
+                    } @else if (step.link) {
+                      <a [routerLink]="step.link" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                        Start <svg lucideArrowRight class="h-4 w-4"></svg>
+                      </a>
+                    }
+                  }
+                </li>
+              }
+            </ol>
+          </section>
+        }
+
+        <section class="pf-card" aria-labelledby="recent-discoveries">
+          <div class="border-b border-slate-100 px-6 py-4">
+            <h2 id="recent-discoveries" class="text-base font-semibold text-slate-900">Recent discoveries</h2>
+          </div>
+          @if (d.recent_jobs.length === 0) {
+            <div class="flex flex-col items-center px-6 py-10 text-center">
+              <span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <svg [lucideIcon]="emptyIcon" class="h-6 w-6"></svg>
+              </span>
+              <p class="mt-3 text-sm font-medium text-slate-900">No discoveries yet</p>
+              <p class="mt-1 max-w-sm text-sm text-slate-500">
+                Discovery searches official platform APIs and public cross-links for profiles you own. It arrives in
+                the next release — you can already set up your consent.
+              </p>
+            </div>
+          } @else {
+            <ul class="divide-y divide-slate-100">
+              @for (job of d.recent_jobs; track job.id) {
+                <li class="flex flex-wrap items-center gap-3 px-6 py-3">
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-slate-900">{{ job.subject_name }}</p>
+                    <p class="text-xs text-slate-500">{{ timeAgo(job.created_at) }} · {{ job.profiles_found }} profiles</p>
+                  </div>
+                  <div class="flex -space-x-1">
+                    @for (p of job.platforms.slice(0, 5); track p) {
+                      <span
+                        class="grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold ring-2 ring-white"
+                        [class]="platform[p]?.badge ?? 'bg-slate-100 text-slate-700'"
+                        [title]="platform[p]?.label ?? p"
+                        >{{ platform[p]?.monogram ?? p }}</span
+                      >
+                    }
+                  </div>
+                  <span class="rounded-full px-2 py-0.5 text-xs font-medium" [class]="jobStatus[job.status].cls">
+                    {{ jobStatus[job.status].label }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="pf-card" aria-labelledby="recent-activity">
+          <div class="border-b border-slate-100 px-6 py-4">
+            <h2 id="recent-activity" class="text-base font-semibold text-slate-900">Recent account activity</h2>
+            <p class="text-xs text-slate-500">From your security audit log. Don’t recognise something? Change your password.</p>
+          </div>
+          @if (d.recent_activity.length === 0) {
+            <p class="px-6 py-6 text-sm text-slate-500">No activity yet.</p>
+          } @else {
+            <ul class="divide-y divide-slate-100">
+              @for (a of d.recent_activity; track a.id) {
+                @let meta = activityMeta(a.action);
+                <li class="flex items-center gap-3 px-6 py-3">
+                  <span
+                    class="grid h-8 w-8 shrink-0 place-items-center rounded-full"
+                    [class]="meta.tone === 'warn' ? 'bg-amber-50 text-amber-700' : meta.tone === 'good' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+                  >
+                    <svg [lucideIcon]="meta.icon" class="h-4 w-4"></svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm text-slate-900">{{ meta.label }}</p>
+                    @if (a.ip_address) {
+                      <p class="text-xs text-slate-500">IP {{ a.ip_address }}</p>
+                    }
+                  </div>
+                  <time class="shrink-0 text-xs text-slate-500" [attr.datetime]="a.created_at" [title]="a.created_at | date: 'medium'">
+                    {{ timeAgo(a.created_at) }}
+                  </time>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+
+      <!-- Side column -->
+      <div class="space-y-6">
+        <section class="pf-card p-6" aria-labelledby="plan-usage">
+          <div class="flex items-center justify-between">
+            <h2 id="plan-usage" class="text-base font-semibold text-slate-900">Plan usage</h2>
+            <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">{{ d.plan.plan_name }}</span>
+          </div>
+          <div class="mt-5 space-y-5">
+            <app-meter label="Discovery jobs this period" [used]="d.plan.jobs_used" [limit]="d.plan.jobs_limit" />
+            <app-meter label="Connected accounts" [used]="d.plan.connected_accounts_used" [limit]="d.plan.connected_accounts_limit" />
+          </div>
+          <dl class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
+            <div class="flex justify-between">
+              <dt class="text-slate-600">Platforms per job</dt>
+              <dd class="font-medium tabular-nums text-slate-900">{{ d.plan.platforms_per_job }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-600">Usage resets</dt>
+              <dd class="font-medium text-slate-900">{{ d.plan.resets_at | date: 'd MMM y' }}</dd>
+            </div>
+          </dl>
+          @if (d.plan.plan_id === 'free') {
+            <p class="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Paid plans with higher limits are coming soon.</p>
+          }
+        </section>
+
+        <section class="pf-card p-6" aria-labelledby="account-security">
+          <div class="flex items-center justify-between">
+            <h2 id="account-security" class="text-base font-semibold text-slate-900">Account security</h2>
+            <a routerLink="/app/settings/security" class="text-sm font-semibold text-brand-700 hover:underline">Manage</a>
+          </div>
+          <ul class="mt-4 space-y-4 text-sm">
+            <li class="flex items-start gap-3">
+              <svg lucideBadgeCheck class="mt-0.5 h-5 w-5 shrink-0" [class]="d.security.email_verified ? 'text-emerald-600' : 'text-amber-600'"></svg>
+              <div>
+                <p class="font-medium text-slate-900">E-mail {{ d.security.email_verified ? 'verified' : 'not verified' }}</p>
+                <p class="text-xs text-slate-500">{{ d.user.email }}</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              @if (d.security.mfa_enabled) {
+                <svg lucideShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"></svg>
+              } @else {
+                <svg lucideShieldOff class="mt-0.5 h-5 w-5 shrink-0 text-amber-600"></svg>
+              }
+              <div class="flex-1">
+                <p class="font-medium text-slate-900">Two-factor authentication {{ d.security.mfa_enabled ? 'on' : 'off' }}</p>
+                @if (!d.security.mfa_enabled) {
+                  <a routerLink="/app/settings/security" class="text-xs font-semibold text-brand-700 hover:underline">Turn on 2FA</a>
+                } @else {
+                  <p class="text-xs text-slate-500">Authenticator app</p>
+                }
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg lucideMonitorSmartphone class="mt-0.5 h-5 w-5 shrink-0 text-slate-500"></svg>
+              <div>
+                <p class="font-medium text-slate-900">
+                  {{ d.security.active_sessions }} active {{ d.security.active_sessions === 1 ? 'session' : 'sessions' }}
+                </p>
+                <p class="text-xs text-slate-500">Last sign-in {{ timeAgo(d.security.last_login_at) }}</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  }
+</div>

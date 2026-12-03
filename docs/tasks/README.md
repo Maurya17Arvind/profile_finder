@@ -12,5 +12,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 04 | [Angular foundation, landing & auth UI](04-frontend-foundation.md) | `feature/frontend-foundation` | 1 | Done |
 | 05 | [Brand colour palette](05-brand-palette.md) | `feature/theme-palette` | 1 | Done |
 | 06 | [Logo, favicon & app icons](06-brand-logo.md) | `feature/brand-logo` | 1 | Done |
+| 07 | [Dashboard](07-dashboard.md) | `feature/dashboard` | 1 | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.
