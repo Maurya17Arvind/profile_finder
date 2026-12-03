@@ -6,12 +6,13 @@ Only features that are implemented **and** covered by passing tests are listed a
 
 ## Completed
 - [x] Task 00 — Project structure & architecture docs
+- [x] Task 01 — FastAPI foundation, 14-table schema, Alembic migrations, PostgreSQL RLS + append-only ledgers (tested on PostgreSQL 17)
 
 ## In progress
 - Phase 1 — Foundation
 
 ## Pending (by phase)
-- **Phase 1:** FastAPI foundation, PostgreSQL schema + migrations, authentication, consent management, Angular app, dashboard UI, Docker Compose.
+- **Phase 1:** authentication, consent management, Angular app, dashboard UI, Docker Compose.
 - **Phase 2:** Agent orchestrator, discovery workflow, Redis + Celery, platform adapter framework.
 - **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
 - **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.
