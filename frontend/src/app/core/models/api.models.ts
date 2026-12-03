@@ -187,3 +187,86 @@ export interface DashboardOverview {
   recent_jobs: RecentJob[];
   recent_activity: ActivityItem[];
 }
+
+// --------------------------------------------------------------------- discovery
+export type StepStatus = 'pending' | 'completed' | 'unavailable' | 'failed' | 'retrying';
+export type OwnershipStatus = 'VERIFIED' | 'STRONG_CROSS_LINK' | 'USER_CONFIRMED' | 'UNCONFIRMED' | 'UNAVAILABLE';
+export type IntegrationStatus = 'available' | 'requires_approval' | 'not_configured' | 'degraded' | 'disabled';
+
+export interface DiscoveryJobSummary {
+  id: string;
+  status: JobStatus;
+  subject_name: string;
+  platforms: Platform[];
+  website_url: string | null;
+  profiles_found: number;
+  created_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+}
+
+export interface JobStep {
+  /** `website` or a platform id. */
+  key: string;
+  label: string;
+  status: StepStatus;
+  found: number;
+  message: string | null;
+  notes: string[];
+}
+
+export interface JobEvent {
+  id: string;
+  event_type: string;
+  level: 'info' | 'warning' | 'error';
+  message: string;
+  created_at: string;
+}
+
+export interface DiscoveryJobDetail extends DiscoveryJobSummary {
+  consent_id: string;
+  usernames: string[];
+  error: string | null;
+  steps: JobStep[];
+  events: JobEvent[];
+}
+
+export interface DiscoveryCreatePayload {
+  consent_id: string;
+  platforms: Platform[];
+  usernames: string[];
+  website_url: string | null;
+  idempotency_key: string;
+}
+
+export interface ProfileEvidence {
+  evidence_type: string;
+  source_url: string | null;
+  description: string;
+  created_at: string;
+}
+
+export interface DiscoveredProfile {
+  id: string;
+  platform: Platform;
+  username: string | null;
+  profile_url: string;
+  display_name: string | null;
+  ownership_status: OwnershipStatus;
+  confirmation_status: 'pending' | 'confirmed' | 'rejected';
+  evidence: ProfileEvidence[];
+  created_at: string;
+}
+
+export interface Integration {
+  platform: Platform | 'website';
+  display_name: string;
+  status: IntegrationStatus;
+  reason: string;
+  lookup_available: boolean;
+  supports_oauth: boolean;
+  supports_public_lookup: boolean;
+  link_detection: boolean;
+  docs_url: string | null;
+}

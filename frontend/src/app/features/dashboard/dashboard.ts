@@ -19,7 +19,7 @@ import {
 } from '@lucide/angular';
 
 import { AuthService } from '../../core/auth/auth.service';
-import { DashboardOverview, JobStatus } from '../../core/models/api.models';
+import { DashboardOverview } from '../../core/models/api.models';
 import { PLATFORM_BY_ID } from '../../core/models/platforms';
 import { AccountService } from '../../core/services/account.service';
 import { parseApiError } from '../../core/services/api-error';
@@ -27,6 +27,7 @@ import { Alert } from '../../shared/components/alert';
 import { Meter } from '../../shared/components/meter';
 import { activityMeta } from '../../shared/utils/activity';
 import { compactNumber, timeAgo } from '../../shared/utils/format';
+import { JOB_STATUS } from '../../shared/utils/jobs';
 
 interface StatTile {
   label: string;
@@ -44,14 +45,6 @@ interface ChecklistStep {
   soon?: boolean;
 }
 
-const JOB_STATUS: Record<JobStatus, { label: string; cls: string }> = {
-  queued: { label: 'Queued', cls: 'bg-slate-100 text-slate-700' },
-  running: { label: 'Running', cls: 'bg-brand-100 text-brand-800' },
-  completed: { label: 'Completed', cls: 'bg-emerald-50 text-emerald-800' },
-  partially_completed: { label: 'Partial', cls: 'bg-amber-50 text-amber-800' },
-  failed: { label: 'Failed', cls: 'bg-red-50 text-red-800' },
-  cancelled: { label: 'Cancelled', cls: 'bg-slate-100 text-slate-600' },
-};
 
 @Component({
   selector: 'app-dashboard',
@@ -126,7 +119,7 @@ export class Dashboard {
         label: 'Run your first discovery',
         detail: 'Searches official APIs and public cross-links only.',
         done: d.stats.discovery_jobs > 0,
-        soon: true,
+        link: '/app/discovery/new',
       },
     ];
   });

@@ -1,0 +1,196 @@
+<div class="mx-auto max-w-5xl">
+  <a routerLink="/app/discovery" class="text-sm font-medium text-brand-700 hover:underline">← Discoveries</a>
+
+  @if (!job() && error(); as e) {
+    <div class="mt-6"><app-alert tone="error">{{ e }}</app-alert></div>
+  } @else if (!job()) {
+    <div class="mt-4 space-y-4" aria-busy="true">
+      <div class="pf-card h-28 animate-pulse"></div>
+      <div class="pf-card h-64 animate-pulse"></div>
+    </div>
+  } @else {
+    @let j = job()!;
+    <header class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="truncate text-2xl font-bold tracking-tight text-slate-900">{{ j.subject_name }}</h1>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="jobStatus[j.status].cls" role="status">
+            @if (active()) { <mat-spinner diameter="12" /> }
+            {{ jobStatus[j.status].label }}
+          </span>
+        </div>
+        <p class="mt-1 text-sm text-slate-600">
+          Started {{ j.created_at | date: 'd MMM y, HH:mm' }}
+          @if (j.website_url) {
+            · from <span class="font-medium text-slate-800">{{ host(j.website_url) }}</span>
+          }
+          @if (j.usernames.length) { · usernames {{ j.usernames.join(', ') }} }
+        </p>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        @if (active()) {
+          <button mat-stroked-button type="button" (click)="cancel()" [disabled]="busy()">
+            <svg lucideCircleStop class="mr-1 inline h-4 w-4"></svg> Stop
+          </button>
+        }
+        <button mat-stroked-button type="button" class="pf-danger" (click)="remove()" [disabled]="busy()">
+          <svg lucideTrash2 class="mr-1 inline h-4 w-4"></svg> Delete
+        </button>
+      </div>
+    </header>
+
+    <div class="mt-4 space-y-3">
+      @if (actionError(); as e) { <app-alert tone="error">{{ e }}</app-alert> }
+      @if (error(); as e) { <app-alert tone="warning">{{ e }} Retrying…</app-alert> }
+      @if (j.status === 'failed' && j.error) { <app-alert tone="error">{{ j.error }}</app-alert> }
+      @if (j.status === 'cancelled' && j.error) { <app-alert tone="warning">Stopped: {{ j.error }}</app-alert> }
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <!-- Results -->
+      <section aria-labelledby="results-heading" class="min-w-0">
+        <h2 id="results-heading" class="text-base font-semibold text-slate-900">
+          Profiles found
+          <span class="ml-1 text-slate-500">({{ profiles()?.length ?? j.profiles_found }})</span>
+        </h2>
+
+        @if (profiles() === null) {
+          <div class="pf-card mt-3 h-40 animate-pulse" aria-busy="true"></div>
+        } @else if (sortedProfiles().length === 0) {
+          <div class="pf-card mt-3 flex flex-col items-center px-6 py-10 text-center">
+            <span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">
+              @if (active()) { <mat-spinner diameter="24" /> } @else { <svg lucideScanSearch class="h-6 w-6"></svg> }
+            </span>
+            @if (active()) {
+              <p class="mt-3 text-sm font-medium text-slate-900">Looking…</p>
+              <p class="mt-1 text-sm text-slate-500">Results appear here as each source is checked.</p>
+            } @else {
+              <p class="mt-3 text-sm font-medium text-slate-900">No profiles found</p>
+              <p class="mt-1 max-w-md text-sm text-slate-500">
+                @if (!j.website_url) {
+                  None of the selected platforms offers approved lookup access yet. Run a discovery with the website
+                  where you link to your profiles to find them.
+                } @else {
+                  The page we read does not link to profiles on the platforms you selected.
+                }
+              </p>
+            }
+          </div>
+        } @else {
+          <ul class="mt-3 space-y-3">
+            @for (p of sortedProfiles(); track p.id) {
+              @let meta = platform[p.platform];
+              @let own = ownership[p.ownership_status];
+              <li class="pf-card p-5">
+                <div class="flex flex-wrap items-start gap-3">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-bold" [class]="meta?.badge">{{ meta?.monogram }}</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm text-slate-500">{{ meta?.label ?? p.platform }}</p>
+                    <a
+                      [href]="p.profile_url"
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      class="inline-flex max-w-full items-center gap-1 truncate text-base font-semibold text-slate-900 hover:text-brand-700 hover:underline"
+                    >
+                      {{ p.display_name || p.username || p.profile_url }}
+                      <svg lucideExternalLink class="h-3.5 w-3.5 shrink-0 text-slate-400"></svg>
+                      <span class="sr-only">(opens in a new tab)</span>
+                    </a>
+                    <p class="truncate text-xs text-slate-500">{{ p.profile_url }}</p>
+                  </div>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset" [class]="own.cls" [title]="own.explanation">
+                    {{ own.label }}
+                  </span>
+                </div>
+                <p class="mt-2 text-xs text-slate-600">{{ own.explanation }}</p>
+                <ul class="mt-3 space-y-1.5 border-t border-slate-100 pt-3" aria-label="Evidence">
+                  @for (e of p.evidence; track $index) {
+                    <li class="flex items-start gap-2 text-sm">
+                      <svg lucideCircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></svg>
+                      <span class="min-w-0">
+                        <span class="text-slate-700">{{ e.description }}</span>
+                        @if (e.source_url) {
+                          <a [href]="e.source_url" target="_blank" rel="noopener noreferrer nofollow" class="ml-1 whitespace-nowrap text-brand-700 hover:underline">
+                            source <span class="sr-only">(opens in a new tab)</span>
+                          </a>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Progress -->
+      <aside class="space-y-6">
+        <section class="pf-card p-5" aria-labelledby="sources-heading">
+          <h2 id="sources-heading" class="text-sm font-semibold text-slate-900">Sources</h2>
+          <ol class="mt-3 space-y-3">
+            @for (s of j.steps; track s.key) {
+              <li class="flex items-start gap-2.5">
+                @switch (s.status) {
+                  @case ('completed') { <svg lucideCircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></svg> }
+                  @case ('failed') { <svg lucideCircleX class="mt-0.5 h-4 w-4 shrink-0 text-red-600"></svg> }
+                  @case ('unavailable') { <svg lucideCircleMinus class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></svg> }
+                  @case ('retrying') { <svg lucideRotateCw class="mt-0.5 h-4 w-4 shrink-0 text-amber-600"></svg> }
+                  @default {
+                    @if (active()) { <mat-spinner diameter="16" class="mt-0.5 shrink-0" /> }
+                    @else { <svg lucideCircleDashed class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></svg> }
+                  }
+                }
+                <div class="min-w-0 flex-1 text-sm">
+                  <p class="flex items-center justify-between gap-2">
+                    <span class="font-medium text-slate-900">
+                      @if (s.key === 'website') { <svg lucideGlobe class="mr-1 inline h-3.5 w-3.5 text-slate-500"></svg> }
+                      {{ s.label }}
+                    </span>
+                    <span class="shrink-0 text-xs" [class]="stepStatus[s.status].cls">
+                      {{ s.status === 'completed' ? s.found + ' found' : stepStatus[s.status].label }}
+                    </span>
+                  </p>
+                  @if (s.status === 'failed' || s.status === 'retrying') {
+                    <p class="mt-0.5 text-xs text-slate-600">{{ s.message }}</p>
+                  }
+                  @for (n of s.notes; track $index) { <p class="mt-0.5 text-xs text-slate-500">{{ n }}</p> }
+                </div>
+              </li>
+            }
+          </ol>
+          @if (unavailableSteps().length) {
+            <details class="group mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <summary class="flex cursor-pointer list-none items-center gap-1 font-medium text-slate-700">
+                Why “not available”?
+                <svg lucideChevronDown class="ml-auto h-4 w-4 transition group-open:rotate-180"></svg>
+              </summary>
+              <p class="mt-2">These platforms don’t give approved lookup access, so we don’t search them. We never guess or scrape.</p>
+              <ul class="mt-2 space-y-1.5">
+                @for (s of unavailableSteps(); track s.key) {
+                  <li><span class="font-medium text-slate-700">{{ s.label }}:</span> {{ s.message }}</li>
+                }
+              </ul>
+            </details>
+          }
+        </section>
+
+        <section class="pf-card p-5" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading" class="text-sm font-semibold text-slate-900">Activity</h2>
+          <ol class="mt-3 space-y-2.5 border-l border-slate-200 pl-4">
+            @for (e of j.events; track e.id) {
+              <li class="relative text-xs">
+                <span
+                  class="absolute -left-[1.3rem] top-1 h-2 w-2 rounded-full ring-2 ring-white"
+                  [class]="e.level === 'error' ? 'bg-red-500' : e.level === 'warning' ? 'bg-amber-500' : 'bg-brand-400'"
+                ></span>
+                <p class="text-slate-700">{{ e.message }}</p>
+                <p class="text-slate-400">{{ e.created_at | date: 'HH:mm:ss' }}</p>
+              </li>
+            }
+          </ol>
+        </section>
+      </aside>
+    </div>
+  }
+</div>
