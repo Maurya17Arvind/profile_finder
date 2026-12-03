@@ -25,7 +25,10 @@ Only features that are implemented **and** covered by passing tests are listed a
 - **Phase 7:** Security/performance testing, deployment, CI/CD, monitoring.
 
 ## Known issues
-- None yet.
+- None open.
+
+## Fixed issues
+- `CORS_ORIGINS` as a comma-separated value (as documented in `.env.example`) crashed settings loading; fixed on `fix/cors-origins-env` with a regression test.
 
 ## Required external API approvals
 | Platform | Requirement | Status |

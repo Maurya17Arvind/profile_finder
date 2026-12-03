@@ -4,11 +4,12 @@ All secrets and environment-specific values come from environment variables (or 
 ``.env`` file in development). Nothing sensitive is hard-coded.
 """
 
+import json
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -20,7 +21,8 @@ class Settings(BaseSettings):
     debug: bool = False
     api_prefix: str = "/api/v1"
     frontend_url: str = "http://localhost:4200"
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:4200"])
+    # Comma-separated list (or JSON array). NoDecode stops pydantic-settings from forcing JSON.
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:4200"])
 
     # --- Database / cache --------------------------------------------------------
     database_url: str = "postgresql+psycopg://profilefinder:profilefinder@localhost:5432/profilefinder"
@@ -73,7 +75,10 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
-        if isinstance(value, str) and not value.startswith("["):
+        if isinstance(value, str):
+            value = value.strip()
+            if value.startswith("["):
+                return json.loads(value)
             return [v.strip() for v in value.split(",") if v.strip()]
         return value
 
