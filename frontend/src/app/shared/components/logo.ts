@@ -1,21 +1,27 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/** Brand lockup: the mark (public/brand/logo-mark.svg) plus the wordmark. */
 @Component({
   selector: 'app-logo',
   imports: [RouterLink],
   template: `
-    <a [routerLink]="link()" class="inline-flex items-center gap-2 font-semibold tracking-tight" [class.text-white]="inverse()">
-      <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-sm">
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="6" /><path d="m20 20-4.2-4.2" /><path d="M9 11l1.5 1.5L13.5 9.5" />
-        </svg>
-      </span>
-      <span class="text-lg">ProfileFinder <span [class.text-brand-700]="!inverse()">AI</span></span>
+    <a
+      [routerLink]="link()"
+      class="inline-flex items-center gap-2.5 font-semibold tracking-tight"
+      [class.text-white]="inverse()"
+      [class.text-brand-900]="!inverse()"
+      aria-label="ProfileFinder AI — home"
+    >
+      <img src="brand/logo-mark.svg" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-[10px] shadow-sm" />
+      @if (!markOnly()) {
+        <span class="text-lg">ProfileFinder <span [class.text-brand-500]="!inverse()" [class.text-brand-200]="inverse()">AI</span></span>
+      }
     </a>
   `,
 })
 export class Logo {
   readonly link = input<string>('/');
   readonly inverse = input(false);
+  readonly markOnly = input(false);
 }
