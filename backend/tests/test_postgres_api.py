@@ -49,6 +49,7 @@ def pg_client():
         with owner.begin() as conn:
             conn.execute(text("SET LOCAL app.allow_ledger_purge = 'on'"))
             ids = [r[0] for r in conn.execute(text("SELECT id FROM users WHERE email = ANY(:e)"), {"e": emails})]
+            ids += [uuid.UUID(i) for i in getattr(c, "user_ids", [])]
             if ids:
                 for table in (
                     "discovery_jobs",
@@ -70,6 +71,7 @@ def _new_user(client) -> tuple[str, dict]:
     assert client.post("/api/v1/auth/verify-email", json={"token": last_token("verify-email")}).status_code == 200
     res = login(client, email=email)
     assert res.status_code == 200, res.text
+    client.user_ids = [*getattr(client, "user_ids", []), res.json()["user"]["id"]]
     return email, {"Authorization": f"Bearer {res.json()['access_token']}"}
 
 
@@ -89,3 +91,47 @@ def test_failed_login_counter_persists_on_postgres(pg_client):
         count = conn.execute(text("SELECT failed_login_count FROM users WHERE email = :e"), {"e": email}).scalar()
     owner.dispose()
     assert count == 1
+
+
+CONSENT = {
+    "subject_relationship": "self",
+    "subject_name": "PG Tester",
+    "scope": {"platforms": ["youtube"]},
+    "confirms_identity_or_authorization": True,
+    "confirms_lawful_use": True,
+}
+
+
+def test_consent_revoke_and_isolation_on_postgres(pg_client):
+    _, alice = _new_user(pg_client)
+    _, bob = _new_user(pg_client)
+    consent = pg_client.post("/api/v1/consent", headers=alice, json=CONSENT)
+    assert consent.status_code == 201
+    cid = consent.json()["id"]
+    # Bob cannot see or revoke Alice's consent (RLS + application checks).
+    assert pg_client.get("/api/v1/consent", headers=bob).json()["active"] == []
+    assert pg_client.post("/api/v1/privacy/revoke", headers=bob, json={"consent_id": cid}).status_code == 404
+    res = pg_client.post("/api/v1/privacy/revoke", headers=alice, json={"consent_id": cid, "delete_data": True})
+    assert res.status_code == 200, res.text
+    assert pg_client.get("/api/v1/consent", headers=alice).json()["active"] == []
+
+
+def test_account_deletion_redacts_ledger_on_postgres(pg_client):
+    _, headers = _new_user(pg_client)
+    assert pg_client.post("/api/v1/consent", headers=headers, json=CONSENT).status_code == 201
+    res = pg_client.post(
+        "/api/v1/privacy/deletion-requests", headers=headers, json={"scope": "account", "password": "Correct-horse-42"}
+    )
+    assert res.status_code == 201 and res.json()["status"] == "completed", res.text
+    uid = pg_client.user_ids[-1]
+    owner = create_engine(OWNER_URL)
+    with owner.connect() as conn:
+        names = (
+            conn.execute(text("SELECT subject_name FROM consent_records WHERE user_id = :u"), {"u": uid})
+            .scalars()
+            .all()
+        )
+        status = conn.execute(text("SELECT status FROM users WHERE id = :u"), {"u": uid}).scalar()
+    owner.dispose()
+    assert names and all(n is None for n in names)
+    assert status == "deleted"

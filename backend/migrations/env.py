@@ -19,7 +19,8 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-url = os.getenv("MIGRATION_DATABASE_URL") or get_settings().database_url
+_settings = get_settings()
+url = os.getenv("MIGRATION_DATABASE_URL") or _settings.migration_database_url or _settings.database_url
 config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
 target_metadata = Base.metadata
 

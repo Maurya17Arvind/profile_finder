@@ -16,6 +16,8 @@ os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-123456"
+os.environ["STORAGE_BACKEND"] = "local"
+os.environ["LOCAL_STORAGE_PATH"] = (_tmp / "storage").as_posix()
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
