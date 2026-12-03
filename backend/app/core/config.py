@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     email_from: str = "ProfileFinder AI <no-reply@profilefinder.local>"
     email_backend: Literal["smtp", "console", "memory"] = "console"
 
+    # --- Billing ---------------------------------------------------------------
+    plans_config_path: str = ""
+
     # --- Rate limiting -----------------------------------------------------------
     rate_limit_enabled: bool = True
     auth_rate_limit_per_minute: int = 10

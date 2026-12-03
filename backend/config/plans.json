@@ -1,0 +1,36 @@
+{
+  "_comment": "Plan catalogue. Prices are configuration, not code: override with PLANS_CONFIG_PATH. Amounts are in minor units (paise / cents). Payment-provider price ids are set via environment variables named in provider_price_env.",
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "tagline": "Find your own profiles",
+      "prices": { "INR": 0, "USD": 0 },
+      "interval": "month",
+      "limits": { "discovery_jobs_per_month": 3, "connected_accounts": 2, "platforms_per_job": 3, "seats": 1 },
+      "features": ["3 discovery jobs / month", "Basic discovery report", "2 connected accounts", "Consent & deletion controls"],
+      "provider_price_env": {}
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "tagline": "For creators and professionals",
+      "prices": { "INR": 49900, "USD": 900 },
+      "interval": "month",
+      "limits": { "discovery_jobs_per_month": 30, "connected_accounts": 10, "platforms_per_job": 9, "seats": 1 },
+      "features": ["30 discovery jobs / month", "All available integrations", "PDF reports", "Full discovery history"],
+      "provider_price_env": { "INR": "PRICE_PRO_INR", "USD": "PRICE_PRO_USD" },
+      "highlight": true
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "tagline": "For teams managing authorised profiles",
+      "prices": { "INR": 249900, "USD": 3900 },
+      "interval": "month",
+      "limits": { "discovery_jobs_per_month": 200, "connected_accounts": 50, "platforms_per_job": 9, "seats": 10 },
+      "features": ["200 discovery jobs / month", "Up to 10 authorised users", "Team dashboard", "Business reporting", "API access where permitted"],
+      "provider_price_env": { "INR": "PRICE_BUSINESS_INR", "USD": "PRICE_BUSINESS_USD" }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+<!-- ===================================================================== NAV -->
+<header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+  <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Main">
+    <app-logo />
+    <div class="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+      <a href="#how-it-works" class="transition hover:text-slate-900">How it works</a>
+      <a href="#features" class="transition hover:text-slate-900">Features</a>
+      <a href="#platforms" class="transition hover:text-slate-900">Platforms</a>
+      <a href="#pricing" class="transition hover:text-slate-900">Pricing</a>
+      <a href="#faq" class="transition hover:text-slate-900">FAQ</a>
+    </div>
+    <div class="hidden items-center gap-2 md:flex">
+      @if (auth.isAuthenticated()) {
+        <a mat-flat-button routerLink="/app/dashboard">Open dashboard</a>
+      } @else {
+        <a mat-button routerLink="/auth/login">Sign in</a>
+        <a mat-flat-button routerLink="/auth/register">Get started</a>
+      }
+    </div>
+    <button
+      type="button"
+      class="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+      (click)="mobileNavOpen.set(!mobileNavOpen())"
+      [attr.aria-expanded]="mobileNavOpen()"
+      aria-label="Toggle navigation"
+    >
+      @if (mobileNavOpen()) { <svg lucideX class="h-6 w-6"></svg> } @else { <svg lucideMenu class="h-6 w-6"></svg> }
+    </button>
+  </nav>
+  @if (mobileNavOpen()) {
+    <div class="pf-fade-in border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+      <div class="flex flex-col gap-3 text-sm font-medium text-slate-700" (click)="mobileNavOpen.set(false)">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <div class="mt-2 flex gap-2">
+          <a mat-stroked-button routerLink="/auth/login" class="flex-1">Sign in</a>
+          <a mat-flat-button routerLink="/auth/register" class="flex-1">Get started</a>
+        </div>
+      </div>
+    </div>
+  }
+</header>
+
+<main>
+  <!-- =================================================================== HERO -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-white">
+    <div class="pointer-events-none absolute -top-32 left-1/2 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-indigo-200/30 blur-3xl"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">
+          <svg lucideSparkles class="h-3.5 w-3.5"></svg> Consent-based AI profile discovery
+        </span>
+        <h1 class="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+          Find <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">your own</span>
+          public profiles — with proof.
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+          ProfileFinder AI organises the public social media accounts that belong to you, using official platform APIs,
+          accounts you connect and links you already publish. Every result comes with its evidence.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a mat-flat-button routerLink="/auth/register" class="!h-12 !px-6">
+            <span class="inline-flex items-center gap-1.5">Start free <svg lucideArrowRight class="h-4 w-4"></svg></span>
+          </a>
+          <a mat-stroked-button href="#how-it-works" class="!h-12 !px-6">See how it works</a>
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+          <li class="flex items-center gap-2"><svg lucideBan class="h-4 w-4 text-indigo-600"></svg> No facial recognition</li>
+          <li class="flex items-center gap-2"><svg lucideShieldCheck class="h-4 w-4 text-indigo-600"></svg> Revocable consent</li>
+          <li class="flex items-center gap-2"><svg lucideTrash class="h-4 w-4 text-indigo-600"></svg> Delete anytime</li>
+        </ul>
+      </div>
+
+      <!-- Product preview (illustrative UI, clearly not real results) -->
+      <div class="pf-card relative p-6" aria-label="Product preview">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Example report</p>
+            <p class="mt-1 font-semibold text-slate-900">Discovery results</p>
+          </div>
+          <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Completed</span>
+        </div>
+        <ul class="mt-6 space-y-3">
+          @for (row of previewRows; track row.p.id) {
+            <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+              <span class="grid h-9 w-9 place-items-center rounded-lg text-xs font-bold {{ row.p.badge }}">{{ row.p.monogram }}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-slate-900">{{ row.p.label }}</p>
+                <p class="truncate text-xs text-slate-500">{{ row.user }}</p>
+              </div>
+              <span class="rounded-md px-2 py-1 text-[11px] font-semibold {{ row.tone }}">{{ row.status }}</span>
+            </li>
+          }
+        </ul>
+        <p class="mt-4 text-xs text-slate-400">Illustration only — not real data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== INTRODUCTION -->
+  <section class="border-y border-slate-200 bg-white">
+    <div class="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Built for people searching for themselves</h2>
+      <p class="mt-4 text-lg leading-8 text-slate-600">
+        Old accounts, duplicate handles, profiles you forgot about — ProfileFinder AI gathers what is publicly linked to
+        identifiers <em>you</em> provide, explains why each result was found, and lets you confirm, reject or delete it.
+        It is not a people-search engine.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ HOW IT WORKS -->
+  <section id="how-it-works" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-sm font-semibold text-indigo-600">How it works</p>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Four steps, fully under your control</h2>
+    </div>
+    <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="pf-card p-6">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-sm font-bold text-white">{{ i + 1 }}</span>
+          <h3 class="mt-4 font-semibold text-slate-900">{{ step.title }}</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">{{ step.body }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- ================================================================ FEATURES -->
+  <section id="features" class="scroll-mt-20 bg-slate-50 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-sm font-semibold text-indigo-600">Features</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Evidence you can check, privacy you can trust</h2>
+      </div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (f of features; track f.title) {
+          <div class="pf-card p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+              <svg [lucideIcon]="f.icon" class="h-5 w-5"></svg>
+            </span>
+            <h3 class="mt-4 font-semibold text-slate-900">{{ f.title }}</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600">{{ f.body }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== PLATFORMS -->
+  <section id="platforms" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-sm font-semibold text-indigo-600">Supported platforms</p>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Official integrations, honest status</h2>
+      <p class="mt-4 text-slate-600">
+        Each platform controls access to its API. Where approval is still pending, the integration is clearly shown as
+        unavailable in your dashboard — we never scrape around the rules.
+      </p>
+    </div>
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (p of platforms; track p.id) {
+        <li class="pf-card flex items-center gap-4 p-4">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sm font-bold {{ p.badge }}">{{ p.monogram }}</span>
+          <div>
+            <p class="font-medium text-slate-900">{{ p.label }}</p>
+            <p class="text-xs text-slate-500">Requires: {{ p.requirement }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ================================================================= PRICING -->
+  <section id="pricing" class="scroll-mt-20 bg-slate-50 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold text-indigo-600">Pricing</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Start free, upgrade when you need more</h2>
+        </div>
+        <mat-button-toggle-group
+          [value]="currency()"
+          (change)="currency.set($event.value)"
+          aria-label="Currency"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle value="INR">₹ INR</mat-button-toggle>
+          <mat-button-toggle value="USD">$ USD</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      @if (plansLoading()) {
+        <div class="mt-12 grid gap-6 lg:grid-cols-3">
+          @for (i of [1, 2, 3]; track i) { <div class="pf-card h-96 animate-pulse bg-slate-100"></div> }
+        </div>
+      } @else if (plansError()) {
+        <p class="mt-12 rounded-xl border border-slate-200 bg-white p-6 text-slate-600">
+          Pricing is temporarily unavailable. Please try again shortly.
+        </p>
+      } @else {
+        <div class="mt-12 grid gap-6 lg:grid-cols-3">
+          @for (plan of plans(); track plan.id) {
+            <div
+              class="pf-card relative flex flex-col p-8"
+              [class.!border-indigo-500]="plan.highlight"
+              [class.ring-2]="plan.highlight"
+              [class.ring-indigo-500/20]="plan.highlight"
+            >
+              @if (plan.highlight) {
+                <span class="absolute -top-3 left-8 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">Most popular</span>
+              }
+              <h3 class="text-lg font-semibold text-slate-900">{{ plan.name }}</h3>
+              <p class="mt-1 text-sm text-slate-500">{{ plan.tagline }}</p>
+              <p class="mt-6 flex items-baseline gap-1">
+                <span class="text-4xl font-bold tracking-tight text-slate-900">
+                  {{ price(plan.prices[currency()]) | currency: currency() : 'symbol' : '1.0-0' }}
+                </span>
+                <span class="text-sm text-slate-500">/ {{ plan.interval }}</span>
+              </p>
+              <ul class="mt-6 flex-1 space-y-3 text-sm text-slate-700">
+                @for (feature of plan.features; track feature) {
+                  <li class="flex gap-2"><svg lucideCheck class="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"></svg>{{ feature }}</li>
+                }
+              </ul>
+              @if (plan.highlight) {
+                <a mat-flat-button routerLink="/auth/register" class="mt-8 !h-11">Choose {{ plan.name }}</a>
+              } @else {
+                <a mat-stroked-button routerLink="/auth/register" class="mt-8 !h-11">
+                  {{ plan.id === 'free' ? 'Start for free' : 'Choose ' + plan.name }}
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===================================================================== FAQ -->
+  <section id="faq" class="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6">
+    <h2 class="text-center text-3xl font-bold tracking-tight text-slate-900">Frequently asked questions</h2>
+    <mat-accordion class="mt-10 block" displayMode="flat">
+      @for (item of faqs; track item.q) {
+        <mat-expansion-panel class="!mb-3 !rounded-xl !border !border-slate-200 !shadow-none">
+          <mat-expansion-panel-header>
+            <mat-panel-title class="!font-medium">{{ item.q }}</mat-panel-title>
+          </mat-expansion-panel-header>
+          <p class="text-sm leading-6 text-slate-600">{{ item.a }}</p>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  </section>
+
+  <!-- ===================================================================== CTA -->
+  <section class="px-4 pb-20 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-5xl rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 px-8 py-14 text-center text-white shadow-xl">
+      <h2 class="text-3xl font-bold tracking-tight">Take stock of your online presence</h2>
+      <p class="mx-auto mt-4 max-w-xl text-indigo-100">Create a free account, grant consent and run your first discovery in minutes.</p>
+      <div class="mt-8 flex justify-center gap-3">
+        <a mat-flat-button routerLink="/auth/register" class="!h-12 !bg-white !px-6 !text-indigo-700">Create free account</a>
+        <a mat-stroked-button routerLink="/auth/login" class="!h-12 !border-white/40 !px-6 !text-white">Sign in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- =================================================================== FOOTER -->
+<footer class="border-t border-slate-200 bg-white">
+  <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+    <div>
+      <app-logo />
+      <p class="mt-2 text-sm text-slate-500">© {{ year }} ProfileFinder AI. Consent-based profile discovery.</p>
+    </div>
+    <nav class="flex flex-wrap gap-6 text-sm text-slate-600" aria-label="Legal">
+      <a routerLink="/legal/terms" class="hover:text-slate-900">Terms of Service</a>
+      <a routerLink="/legal/privacy" class="hover:text-slate-900">Privacy Policy</a>
+      <a routerLink="/legal/acceptable-use" class="hover:text-slate-900">Acceptable Use</a>
+    </nav>
+  </div>
+</footer>

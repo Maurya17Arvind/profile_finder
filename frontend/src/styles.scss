@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$blue-palette,
+      tertiary: mat.$violet-palette,
+      theme-type: light,
+    ),
+    typography: (
+      plain-family: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+      brand-family: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+    ),
+    density: 0,
+  ));
+  @include mat.button-overrides((
+    filled-container-shape: 10px,
+    outlined-container-shape: 10px,
+    text-container-shape: 10px,
+  ));
+  @include mat.form-field-overrides((
+    outlined-container-shape: 10px,
+  ));
+  @include mat.card-overrides((
+    elevated-container-shape: 16px,
+    outlined-container-shape: 16px,
+  ));
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Shared surface used by cards across the app.
+.pf-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+}
+
+.pf-fade-in { animation: pf-fade-in 180ms ease-out; }
+@keyframes pf-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+// Keep Material full-width fields aligned with Tailwind spacing.
+.mat-mdc-form-field { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

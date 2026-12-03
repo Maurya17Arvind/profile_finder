@@ -82,3 +82,12 @@ def test_models_persist_with_uuid_and_json(db):
     loaded = db.get(ConsentRecord, rec.id)
     assert loaded.scope == {"platforms": ["youtube"]}
     assert loaded.user_id == user.id
+
+
+def test_public_plans_catalogue(client):
+    res = client.get("/api/v1/public/plans")
+    assert res.status_code == 200
+    plans = {p["id"]: p for p in res.json()}
+    assert set(plans) == {"free", "pro", "business"}
+    assert set(plans["pro"]["prices"]) == {"INR", "USD"}
+    assert "provider_price_env" not in plans["pro"]

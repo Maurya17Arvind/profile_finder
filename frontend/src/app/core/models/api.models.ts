@@ -1,0 +1,119 @@
+/** TypeScript mirrors of the FastAPI response/request schemas. */
+
+export type UserRole = 'user' | 'support' | 'admin';
+
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_email_verified: boolean;
+  mfa_enabled: boolean;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface AuthResponse {
+  access_token: string | null;
+  token_type: string;
+  expires_in: number | null;
+  user: User | null;
+  mfa_required: boolean;
+  mfa_token: string | null;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface ApiErrorBody {
+  error: {
+    code: string;
+    message: string;
+    details: unknown;
+  };
+}
+
+export interface RegisterPayload {
+  full_name: string;
+  email: string;
+  password: string;
+  confirm_password: string;
+  accept_terms: boolean;
+}
+
+export interface SessionInfo {
+  id: string;
+  user_agent: string | null;
+  ip_address: string | null;
+  created_at: string;
+  last_used_at: string;
+  current: boolean;
+}
+
+export interface MfaSetup {
+  secret: string;
+  otpauth_uri: string;
+}
+
+// --------------------------------------------------------------------- consent
+export type Platform =
+  | 'instagram'
+  | 'facebook'
+  | 'linkedin'
+  | 'tiktok'
+  | 'youtube'
+  | 'x'
+  | 'reddit'
+  | 'pinterest'
+  | 'threads';
+
+export type SubjectRelationship = 'self' | 'authorized_subject';
+
+export interface ConsentRecord {
+  id: string;
+  consent_type: 'terms' | 'privacy_policy' | 'discovery';
+  action: 'granted' | 'revoked';
+  revokes_id: string | null;
+  policy_version: string;
+  subject_relationship: SubjectRelationship | null;
+  subject_name: string | null;
+  scope: { platforms?: Platform[]; allow_photo_analysis?: boolean; authorization_reference?: string | null };
+  statement: string;
+  created_at: string;
+  expires_at: string | null;
+}
+
+export interface ConsentOverview {
+  active: ConsentRecord[];
+  history: ConsentRecord[];
+  policy_version: string;
+}
+
+export interface ConsentGrantPayload {
+  subject_relationship: SubjectRelationship;
+  subject_name: string;
+  scope: { platforms: Platform[]; allow_photo_analysis: boolean };
+  expires_in_days: number;
+  confirms_identity_or_authorization: boolean;
+  confirms_lawful_use: boolean;
+  authorization_reference: string | null;
+}
+
+export interface RevokeResult {
+  revoked_consent_ids: string[];
+  cancelled_job_ids: string[];
+  deletion_request_id: string | null;
+}
+
+export type DeletionScope = 'discovery_data' | 'all_personal_data' | 'account';
+
+export interface DeletionRequest {
+  id: string;
+  scope: DeletionScope;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  reason: string | null;
+  created_at: string;
+  processed_at: string | null;
+  details: Record<string, unknown>;
+}
