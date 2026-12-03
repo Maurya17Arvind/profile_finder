@@ -1,0 +1,80 @@
+"""Environment-based application configuration.
+
+All secrets and environment-specific values come from environment variables (or a local
+``.env`` file in development). Nothing sensitive is hard-coded.
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # --- Application -------------------------------------------------------------
+    app_name: str = "ProfileFinder AI"
+    environment: Literal["development", "test", "staging", "production"] = "development"
+    debug: bool = False
+    api_prefix: str = "/api/v1"
+    frontend_url: str = "http://localhost:4200"
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:4200"])
+
+    # --- Database / cache --------------------------------------------------------
+    database_url: str = "postgresql+psycopg://profilefinder:profilefinder@localhost:5432/profilefinder"
+    redis_url: str = "redis://localhost:6379/0"
+
+    # --- Security ----------------------------------------------------------------
+    secret_key: str = Field(default="change-me-in-production-please-32b", min_length=32)
+    # Fernet key (urlsafe base64, 32 bytes) used to encrypt OAuth tokens and MFA secrets.
+    # In production this comes from AWS Secrets Manager / KMS via the environment.
+    encryption_key: str = ""
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 14
+    email_token_ttl_hours: int = 24
+    password_reset_ttl_minutes: int = 30
+    mfa_challenge_ttl_minutes: int = 5
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
+    refresh_cookie_name: str = "pf_refresh"
+    cookie_secure: bool = True
+
+    # --- Consent -----------------------------------------------------------------
+    consent_policy_version: str = "2026-12-01"
+    consent_default_ttl_days: int = 90
+
+    # --- Email -------------------------------------------------------------------
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = False
+    email_from: str = "ProfileFinder AI <no-reply@profilefinder.local>"
+    email_backend: Literal["smtp", "console", "memory"] = "console"
+
+    # --- Rate limiting -----------------------------------------------------------
+    rate_limit_enabled: bool = True
+    auth_rate_limit_per_minute: int = 10
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str) and not value.startswith("["):
+            return [v.strip() for v in value.split(",") if v.strip()]
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    settings = Settings()
+    if settings.is_production and settings.secret_key.startswith("change-me"):
+        raise RuntimeError("SECRET_KEY must be set in production")
+    if settings.is_production and not settings.encryption_key:
+        raise RuntimeError("ENCRYPTION_KEY must be set in production")
+    return settings
