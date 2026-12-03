@@ -130,9 +130,24 @@ class AuthResponse(BaseModel):
     mfa_token: str | None = None
 
 
+class UpdateProfileRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=200)
+
+    @field_validator("full_name")
+    @classmethod
+    def _strip_name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if len(v) < 2:
+            raise ValueError("Full name is required")
+        return v
+
+
 class MfaSetupResponse(BaseModel):
     secret: str
     otpauth_uri: str
+    # QR code of otpauth_uri as an SVG data URI, rendered server-side so the secret is
+    # never sent to a third-party QR service.
+    qr_svg: str
 
 
 class MessageResponse(BaseModel):

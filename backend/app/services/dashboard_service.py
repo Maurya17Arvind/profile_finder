@@ -55,6 +55,8 @@ USER_FACING_ACTIONS = (
     "auth.mfa_enabled",
     "auth.mfa_disabled",
     "auth.refresh_token_reuse",
+    "auth.session_revoked",
+    "account.profile_updated",
     "consent.granted",
     "consent.revoked",
     "privacy.deletion_requested",

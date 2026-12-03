@@ -4,8 +4,8 @@ Scopes
 ------
 * ``discovery_data``    — discovery jobs (optionally only those under given consents) with
                            their profiles, evidence, events, reports, report files and uploads.
-* ``all_personal_data`` — the above for every job, plus connected accounts (OAuth tokens),
-                           sessions and uploads. The account itself remains usable.
+* ``all_personal_data`` — the above for every job, plus connected accounts (OAuth tokens)
+                           and uploads. The account itself remains usable (you stay signed in).
 * ``account``           — everything above, then the account is anonymised and disabled.
 
 The consent ledger is retained as proof of lawful processing, but on account deletion its

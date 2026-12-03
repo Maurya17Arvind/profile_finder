@@ -1,3 +1,6 @@
+import uuid
+
+import segno
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
@@ -20,6 +23,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     SessionOut,
     TokenRequest,
+    UpdateProfileRequest,
     UserOut,
 )
 from app.security.tokens import hash_token
@@ -154,6 +158,16 @@ def me(user: User = Depends(get_current_user)):
     return user
 
 
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    body: UpdateProfileRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    return auth_service.update_profile(db, user, body.full_name, info.ip)
+
+
 @router.post("/change-password", response_model=MessageResponse)
 def change_password(
     body: ChangePasswordRequest,
@@ -177,10 +191,28 @@ def sessions(request: Request, user: User = Depends(get_current_user), db: Sessi
     ]
 
 
+@router.delete("/sessions/{session_id}", response_model=MessageResponse)
+def revoke_session(
+    session_id: uuid.UUID,
+    request: Request,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    session = auth_service.revoke_session(db, user, session_id, info.ip)
+    raw = request.cookies.get(get_settings().refresh_cookie_name)
+    if raw and session.refresh_token_hash == hash_token(raw):
+        _clear_refresh_cookie(response)
+        return MessageResponse(message="Signed out of this device")
+    return MessageResponse(message="Device signed out")
+
+
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
 def mfa_setup(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     secret, uri = auth_service.start_mfa_setup(db, user)
-    return MfaSetupResponse(secret=secret, otpauth_uri=uri)
+    qr = segno.make(uri, error="m").svg_data_uri(scale=5, border=2, dark="#26343B")
+    return MfaSetupResponse(secret=secret, otpauth_uri=uri, qr_svg=qr)
 
 
 @router.post("/mfa/enable", response_model=MessageResponse)

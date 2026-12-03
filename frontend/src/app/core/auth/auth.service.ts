@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthResponse, MessageResponse, RegisterPayload, User } from '../models/api.models';
+import { AuthResponse, MessageResponse, MfaSetup, RegisterPayload, SessionInfo, User } from '../models/api.models';
 
 export type LoginOutcome = { kind: 'authenticated'; user: User } | { kind: 'mfa'; mfaToken: string };
 
@@ -103,6 +103,51 @@ export class AuthService {
 
   reloadUser(): Observable<User> {
     return this.http.get<User>(`${this.base}/me`).pipe(tap((u) => this._user.set(u)));
+  }
+
+  // ------------------------------------------------------------------- account settings
+  updateProfile(fullName: string): Observable<User> {
+    return this.http.patch<User>(`${this.base}/me`, { full_name: fullName }).pipe(tap((u) => this._user.set(u)));
+  }
+
+  /** The server revokes every session on success; callers must send the user to sign in again. */
+  changePassword(currentPassword: string, newPassword: string): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.base}/change-password`, {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  }
+
+  sessions(): Observable<SessionInfo[]> {
+    return this.http.get<SessionInfo[]>(`${this.base}/sessions`);
+  }
+
+  revokeSession(id: string): Observable<MessageResponse> {
+    return this.http.delete<MessageResponse>(`${this.base}/sessions/${encodeURIComponent(id)}`);
+  }
+
+  logoutEverywhere(): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.base}/logout-all`, {});
+  }
+
+  mfaSetup(): Observable<MfaSetup> {
+    return this.http.post<MfaSetup>(`${this.base}/mfa/setup`, {});
+  }
+
+  mfaEnable(code: string): Observable<User> {
+    return this.http.post<MessageResponse>(`${this.base}/mfa/enable`, { code }).pipe(switchMap(() => this.reloadUser()));
+  }
+
+  mfaDisable(password: string, code: string): Observable<User> {
+    return this.http
+      .post<MessageResponse>(`${this.base}/mfa/disable`, { password, code })
+      .pipe(switchMap(() => this.reloadUser()));
+  }
+
+  /** Drop the local session after the server invalidated it, and explain why on the sign-in page. */
+  endSession(reason: 'password-changed' | 'signed-out-all' | 'account-deleted' | 'device-signed-out'): void {
+    this.clear();
+    void this.router.navigate(['/auth/login'], { queryParams: { reason } });
   }
 
   logout(): void {

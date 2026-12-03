@@ -20,9 +20,11 @@ All errors use the envelope:
 | POST | `/forgot-password` | – | `email` | `202 {message}` |
 | POST | `/reset-password` | – | `token, password, confirm_password` | `200 {message}` |
 | GET | `/me` | Bearer | – | `200 UserOut` |
+| PATCH | `/me` | Bearer | `full_name` (e-mail and role are not editable) | `200 UserOut` |
 | POST | `/change-password` | Bearer | `current_password, new_password` | `200 {message}` |
 | GET | `/sessions` | Bearer | – | `200 SessionOut[]` |
-| POST | `/mfa/setup` | Bearer | – | `200 {secret, otpauth_uri}` |
+| DELETE | `/sessions/{id}` | Bearer | – | `200 {message}`: signs that device out (clears the cookie if it is the current one); `404 session_not_found` for unknown, revoked or other users' sessions |
+| POST | `/mfa/setup` | Bearer | – | `200 {secret, otpauth_uri, qr_svg}`: `qr_svg` is a server-rendered SVG data URI, so the secret never goes to a third-party QR service |
 | POST | `/mfa/enable` | Bearer | `code` | `200 {message}` |
 | POST | `/mfa/disable` | Bearer | `password, code` | `200 {message}` |
 
@@ -36,4 +38,5 @@ All errors use the envelope:
 
 Error codes: `validation_error` (422), `invalid_credentials` (401), `email_not_verified` (403),
 `account_locked` (403), `invalid_token` (400/401), `invalid_refresh_token` (401),
-`csrf_check_failed` (403), `invalid_mfa_code` (400/401), `rate_limited` (429).
+`csrf_check_failed` (403), `invalid_mfa_code` (400/401), `invalid_password` (400), `session_not_found` (404),
+`rate_limited` (429).

@@ -56,3 +56,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+// Destructive Material buttons (delete account, revoke, …).
+.mat-mdc-unelevated-button.pf-danger:not(:disabled) {
+  --mat-button-filled-container-color: #b91c1c;
+  --mat-button-filled-label-text-color: #fff;
+}
+.mat-mdc-button.pf-danger:not(:disabled) {
+  --mat-button-text-label-text-color: #b91c1c;
+}
+.mat-mdc-outlined-button.pf-danger:not(:disabled) {
+  --mat-button-outlined-label-text-color: #b91c1c;
+  --mat-button-outlined-outline-color: #fecaca;
+}

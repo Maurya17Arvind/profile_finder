@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import set_system_context, set_tenant
-from app.core.errors import AppError, ForbiddenError, UnauthorizedError
+from app.core.errors import AppError, ForbiddenError, NotFoundError, UnauthorizedError
 from app.models import ConsentRecord, Subscription, User, UserSession
 from app.models.enums import ConsentAction, ConsentType, SubscriptionPlan, UserStatus
 from app.security.encryption import decrypt, encrypt
@@ -286,6 +286,27 @@ def logout_everywhere(db: Session, user: User, ip: str | None) -> None:
     _revoke_all_sessions(db, user.id)
     user.token_version += 1  # invalidates outstanding access tokens immediately
     record_audit(db, "auth.logout_all", actor_id=user.id, ip=ip)
+
+
+def revoke_session(db: Session, user: User, session_id: uuid.UUID, ip: str | None) -> UserSession:
+    """Sign out one device. Its refresh token stops working; its short-lived access token expires."""
+    session = db.scalar(
+        select(UserSession).where(
+            UserSession.id == session_id, UserSession.user_id == user.id, UserSession.revoked_at.is_(None)
+        )
+    )
+    if session is None:
+        raise NotFoundError("Session not found", code="session_not_found")
+    session.revoked_at = _now()
+    record_audit(db, "auth.session_revoked", actor_id=user.id, ip=ip, resource_type="session", resource_id=session.id)
+    return session
+
+
+def update_profile(db: Session, user: User, full_name: str, ip: str | None) -> User:
+    if full_name != user.full_name:
+        user.full_name = full_name
+        record_audit(db, "account.profile_updated", actor_id=user.id, ip=ip, details={"fields": ["full_name"]})
+    return user
 
 
 def list_sessions(db: Session, user: User) -> list[UserSession]:

@@ -6,6 +6,9 @@
   </p>
 
   <div class="mt-6 space-y-3">
+    @if (reasonMessage(); as msg) {
+      <app-alert tone="success">{{ msg }}</app-alert>
+    }
     @if (expired()) {
       <app-alert tone="warning">Your session expired. Please sign in again.</app-alert>
     }
