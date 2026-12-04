@@ -38,7 +38,7 @@ export const OWNERSHIP: Record<OwnershipStatus, OwnershipMeta> = {
   STRONG_CROSS_LINK: {
     label: 'Strong cross-link',
     cls: 'bg-brand-50 text-brand-800 ring-brand-200',
-    explanation: 'Your own website or a verified account links directly to it.',
+    explanation: 'Your own website or a verified account links directly to it, or it and your website link to each other.',
   },
   USER_CONFIRMED: {
     label: 'Confirmed by you',
@@ -83,4 +83,12 @@ export function displayHost(url: string | null | undefined): string {
   } catch {
     return url;
   }
+}
+
+/** Evidence that decides ownership on its own (mirrors the API's verification rules). */
+const STRONG_EVIDENCE = new Set(['oauth_connection', 'website_link', 'verified_account_link', 'reciprocal_link']);
+
+/** Supporting evidence (a matching username, a one-way link back…) is shown, but not as proof. */
+export function isStrongEvidence(type: string): boolean {
+  return STRONG_EVIDENCE.has(type);
 }

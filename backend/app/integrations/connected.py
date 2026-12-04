@@ -36,7 +36,8 @@ class ConnectedAccountsSource:
         result = LookupResult()
         ignored = 0
         for account in request.connected:
-            label = get_adapter(account.platform).display_name
+            adapter = get_adapter(account.platform)
+            label = adapter.display_name
             if not account.profile_url:
                 result.notes.append(
                     f"Your {label} connection proves the account is yours, but {label} does not share its "
@@ -52,6 +53,9 @@ class ConnectedAccountsSource:
                     source_url=None,
                     description=f"You signed in to this account through {label}",
                     display_name=account.display_name,
+                    # Kept for cross-link analysis (e.g. a link back to your website).
+                    details={"links": list(account.links)},
+                    aliases=tuple(u for u in [adapter.account_url(account.external_id)] if u and u != own.url),
                 )
             )
             for link in account.links:

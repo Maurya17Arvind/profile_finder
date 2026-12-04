@@ -1,4 +1,4 @@
-import { USERNAME_PATTERN, displayHost, isActive, parseUsernames } from './jobs';
+import { USERNAME_PATTERN, displayHost, isActive, isStrongEvidence, parseUsernames } from './jobs';
 
 describe('job utils', () => {
   it('parses usernames, dedupes case- and @-insensitively, keeps first spelling', () => {
@@ -23,5 +23,13 @@ describe('job utils', () => {
     expect(displayHost('https://www.jane.dev/about')).toBe('jane.dev');
     expect(displayHost(null)).toBe('');
     expect(displayHost('not a url')).toBe('not a url');
+  });
+
+  it('treats only proof as strong evidence', () => {
+    expect(isStrongEvidence('reciprocal_link')).toBe(true);
+    expect(isStrongEvidence('website_link')).toBe(true);
+    expect(isStrongEvidence('backlink_to_website')).toBe(false);
+    expect(isStrongEvidence('official_api_match')).toBe(false);
+    expect(isStrongEvidence('user_supplied_username')).toBe(false);
   });
 });

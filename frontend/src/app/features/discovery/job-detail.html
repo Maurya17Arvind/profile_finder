@@ -106,9 +106,14 @@
                 <ul class="mt-3 space-y-1.5 border-t border-slate-100 pt-3" aria-label="Evidence">
                   @for (e of p.evidence; track $index) {
                     <li class="flex items-start gap-2 text-sm">
-                      <svg lucideCircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></svg>
+                      @if (isStrong(e.evidence_type)) {
+                        <svg lucideCircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"></svg>
+                      } @else {
+                        <svg lucideCircleDashed class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true"></svg>
+                      }
                       <span class="min-w-0">
-                        <span class="text-slate-700">{{ e.description }}</span>
+                        <span class="sr-only">{{ isStrong(e.evidence_type) ? 'Proof:' : 'Supporting:' }}</span>
+                        <span [class]="isStrong(e.evidence_type) ? 'text-slate-700' : 'text-slate-600'">{{ e.description }}</span>
                         @if (e.source_url) {
                           <a [href]="e.source_url" target="_blank" rel="noopener noreferrer nofollow" class="ml-1 whitespace-nowrap text-brand-700 hover:underline">
                             source <span class="sr-only">(opens in a new tab)</span>

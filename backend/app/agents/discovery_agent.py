@@ -59,6 +59,7 @@ class DiscoveryAgent:
                 display_name=a.display_name,
                 profile_url=a.profile_url,
                 links=tuple(a.links or ()),
+                external_id=a.external_account_id,
             )
             for a in active_accounts(db, job.user_id, list(job.platforms))
         )
