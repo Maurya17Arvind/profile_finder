@@ -38,6 +38,21 @@ All endpoints need a Bearer token. Creating a job also needs a verified e-mail a
 - Step `status`: `pending | completed | unavailable | failed | retrying`.
 - `ownership_status`: `VERIFIED | STRONG_CROSS_LINK | USER_CONFIRMED | UNCONFIRMED | UNAVAILABLE`.
 
+### Evidence types
+| `evidence_type` | From | Decides ownership? |
+|---|---|---|
+| `oauth_connection` | a connected account (official sign-in) | yes: `VERIFIED` |
+| `website_link` | the user's website links to the profile | yes: `STRONG_CROSS_LINK` |
+| `verified_account_link` | a connected account links to the profile | yes: `STRONG_CROSS_LINK` |
+| `reciprocal_link` | the website links to the profile **and** the profile links back | yes: `STRONG_CROSS_LINK` |
+| `backlink_to_website` | the profile links to the website, but not the other way | no (anyone can link to a website) |
+| `official_api_match` | an official API returned an account with a supplied username | no |
+| `user_supplied_username` | the profile's username matches one the user typed | no |
+
+**Cross-link analysis** runs after all steps, before verification. It uses only links the sources already returned (the website's links, and the links published on connected accounts or API results) and makes no requests. Its result is logged as the `crosslink.completed` job event. A link counts as pointing at the website when its host is the website's host or a subdomain of it (`www.` ignored).
+
+**One profile per account.** Sources can report the same account under different addresses, for example a YouTube channel's `/channel/UC…` URL and its `@handle`. Sources give these as aliases; the profile keeps the first address it was found under and records the others, and its other usernames, in `extra.aliases` and `extra.usernames`. Connected-account and username matches check all of them.
+
 Error codes:
 - 404: `consent_not_found`, `job_not_found`
 - 403: `consent_revoked`, `consent_expired`, `consent_scope_exceeded`, `plan_limit_platforms`, `plan_limit_jobs`

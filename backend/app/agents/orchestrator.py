@@ -181,6 +181,14 @@ class Orchestrator:
 
         if not self._checkpoint(db, job, user):
             return
+        links = self.crosslink.analyze(db, job)
+        if links:
+            parts = []
+            if links.get("reciprocal_link"):
+                parts.append(f"{links['reciprocal_link']} reciprocal link(s) with your website")
+            if links.get("backlink_to_website"):
+                parts.append(f"{links['backlink_to_website']} one-way link(s) back to your website")
+            add_event(db, job, "crosslink.completed", "Cross-links found: " + ", ".join(parts) + ".", **links)
         counts = self.verification.classify(db, job)
         if counts:
             summary = ", ".join(f"{n} {status.replace('_', ' ').lower()}" for status, n in sorted(counts.items()))

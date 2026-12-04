@@ -94,6 +94,9 @@ class FoundProfile:
     description: str
     display_name: str | None = None
     details: dict = field(default_factory=dict)
+    # Other canonical URLs of the same account (e.g. a YouTube channel's /channel/UC… address
+    # next to its @handle), so the same account found two ways is merged into one profile.
+    aliases: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -105,6 +108,7 @@ class ConnectedIdentity:
     display_name: str | None
     profile_url: str | None
     links: tuple[str, ...] = ()
+    external_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -144,6 +148,10 @@ class PlatformAdapter(ABC):
 
     def prepare(self, settings: Settings) -> None:  # noqa: B027 — optional hook
         """Called by the worker before a lookup, e.g. to re-check stale credentials."""
+
+    def account_url(self, external_id: str | None) -> str | None:  # noqa: ARG002
+        """The canonical URL addressing an account by its platform id, if the platform has one."""
+        return None
 
     def match_profile_url(self, url: str) -> ProfileRef | None:  # noqa: ARG002
         """Return the canonical profile reference if ``url`` is a profile on this platform."""

@@ -24,7 +24,7 @@ import { parseApiError } from '../../core/services/api-error';
 import { DiscoveryService } from '../../core/services/discovery.service';
 import { Alert } from '../../shared/components/alert';
 import { confirmAction } from '../../shared/components/confirm-dialog';
-import { JOB_STATUS, OWNERSHIP, STEP_STATUS, displayHost, isActive } from '../../shared/utils/jobs';
+import { JOB_STATUS, OWNERSHIP, STEP_STATUS, displayHost, isActive, isStrongEvidence } from '../../shared/utils/jobs';
 
 const POLL_MS = 2000;
 const OWNERSHIP_ORDER: OwnershipStatus[] = ['VERIFIED', 'USER_CONFIRMED', 'STRONG_CROSS_LINK', 'UNCONFIRMED', 'UNAVAILABLE'];
@@ -68,6 +68,7 @@ export class JobDetail implements OnInit {
   protected readonly jobStatus = JOB_STATUS;
   protected readonly stepStatus = STEP_STATUS;
   protected readonly ownership = OWNERSHIP;
+  protected readonly isStrong = isStrongEvidence;
   protected readonly platform = PLATFORM_BY_ID;
   protected readonly host = displayHost;
 

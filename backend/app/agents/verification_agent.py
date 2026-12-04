@@ -4,7 +4,8 @@ Rules (no scores, no names, never anything visual):
 
 * ``USER_CONFIRMED`` the user has explicitly approved it (kept as-is).
 * ``VERIFIED`` it matches an account the user connected through OAuth.
-* ``STRONG_CROSS_LINK`` the user's own website (or a verified account) links to it.
+* ``STRONG_CROSS_LINK`` the user's own website (or a verified account) links to it, or it and
+  the website link to each other (``reciprocal_link``).
 * ``UNCONFIRMED`` anything else.
 
 A username the user typed is recorded as supporting evidence but is not enough on its own.
@@ -15,10 +16,11 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.crosslink_agent import aliases_of, usernames_of
 from app.models import ConnectedAccount, DiscoveredProfile, DiscoveryJob, ProfileEvidence
 from app.models.enums import ConfirmationStatus, ConnectedAccountStatus, OwnershipStatus
 
-STRONG_EVIDENCE = {"website_link", "verified_account_link"}
+STRONG_EVIDENCE = {"website_link", "verified_account_link", "reciprocal_link"}
 EVIDENCE_OAUTH = "oauth_connection"
 EVIDENCE_USERNAME = "user_supplied_username"
 
@@ -42,6 +44,8 @@ class VerificationAgent:
         for profile in profiles:
             evidence = list(db.scalars(select(ProfileEvidence).where(ProfileEvidence.profile_id == profile.id)))
             types = {e.evidence_type for e in evidence}
+            addresses = {u.rstrip("/").lower() for u in [profile.normalized_url, *aliases_of(profile)]}
+            names = {_handle(n) for n in usernames_of(profile)}
 
             account = next(
                 (
@@ -49,15 +53,15 @@ class VerificationAgent:
                     for a in connected
                     if a.platform == profile.platform
                     and (
-                        (a.profile_url and a.profile_url.rstrip("/").lower() == profile.normalized_url.rstrip("/"))
-                        or (a.username and _handle(a.username) == _handle(profile.username))
+                        (a.profile_url and a.profile_url.rstrip("/").lower() in addresses)
+                        or (a.username and _handle(a.username) in names)
                     )
                 ),
                 None,
             )
             if account is not None and EVIDENCE_OAUTH not in types:
                 self._add(db, profile, EVIDENCE_OAUTH, None, "Matches an account you connected and signed in to")
-            if _handle(profile.username) in supplied and EVIDENCE_USERNAME not in types:
+            if names & supplied and EVIDENCE_USERNAME not in types:
                 self._add(db, profile, EVIDENCE_USERNAME, None, "Matches a username you provided")
 
             if profile.confirmation_status == ConfirmationStatus.CONFIRMED:

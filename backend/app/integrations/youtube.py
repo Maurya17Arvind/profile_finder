@@ -143,6 +143,11 @@ class YouTubeAdapter(PlatformAdapter):
             return ProfileRef(self.platform, value, f"https://www.youtube.com/{kind}/{value.lower()}")
         return None
 
+    def account_url(self, external_id: str | None) -> str | None:
+        if external_id and self._channel.match(external_id):
+            return f"https://www.youtube.com/channel/{external_id}"
+        return None
+
     # ------------------------------------------------------------------ status
     def state(self, settings: Settings) -> IntegrationState:
         if not settings.youtube_api_key:
@@ -239,6 +244,7 @@ class YouTubeAdapter(PlatformAdapter):
             ref = ProfileRef(self.platform, channel_id, f"https://www.youtube.com/channel/{channel_id}")
         if ref is None:
             ref = ProfileRef(self.platform, "@" + handle, f"https://www.youtube.com/@{handle}")
+        channel_url = self.account_url(channel_id if isinstance(channel_id, str) else None)
         return FoundProfile(
             ref=ref,
             source=SOURCE,
@@ -248,6 +254,7 @@ class YouTubeAdapter(PlatformAdapter):
             display_name=(snippet.get("title") or None),
             # Kept for cross-link analysis: the channel id and links its owner published.
             details={"channel_id": channel_id, "links": list(urls_in(snippet.get("description"), limit=20))},
+            aliases=(channel_url,) if channel_url and channel_url != ref.url else (),
         )
 
     def _raise(self, exc: YouTubeAPIError) -> None:
