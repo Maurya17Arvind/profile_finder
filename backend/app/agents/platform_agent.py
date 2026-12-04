@@ -61,6 +61,12 @@ class PlatformIntegrationAgent:
             )
 
     def run(self, adapter: PlatformAdapter, request: LookupRequest) -> StepOutcome:
+        prepare = getattr(adapter, "prepare", None)
+        if prepare is not None:
+            try:
+                prepare(self.settings)
+            except Exception:  # noqa: BLE001 — a failed re-check shows up in the state below
+                logger.exception("Preparing %s failed", adapter.display_name)
         if not adapter.state(self.settings).available:
             return StepOutcome(UNAVAILABLE, message=adapter.state(self.settings).reason)
         last: TransientAdapterError | None = None

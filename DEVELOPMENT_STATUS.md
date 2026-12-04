@@ -21,6 +21,7 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 13 — Agent orchestrator (consent, discovery, platform, cross-link, verification agents), Celery worker + beat with atomic claim, resumable steps, retries with backoff, time limits, cancellation and sweeper; discovery and profiles API (156 backend tests incl. PostgreSQL RLS worker path + live Compose run)
 - [x] Task 14 — Discovery UI: job list, new-discovery form scoped to consent and plan with real integration status, live job page with results, evidence, sources and timeline (23 frontend tests + browser E2E on dev and Docker, 1280/390 px)
 - [x] Task 15 — OAuth framework: YouTube and LinkedIn official sign-in (PKCE, sealed single-use state, browser-bound cookie, encrypted tokens), Integrations page, connected accounts as VERIFIED discovery evidence (167 backend + 25 frontend tests, browser E2E 1280/390 px; not yet tested with approved provider credentials)
+- [x] Task 16 — YouTube Data API v3: channel lookup by handle with an API key; status becomes available only after a live health check (hourly + before jobs); handle matches stay UNCONFIRMED; key sent in a header only (183 backend tests, live invalid-key check against Google; not yet tested with an approved key)
 
 ## In progress
 - Phase 2 — AI engine is complete; Phase 3 (official API integrations, OAuth) not started
