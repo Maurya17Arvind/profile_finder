@@ -247,6 +247,8 @@ export interface ProfileEvidence {
   created_at: string;
 }
 
+export type ProfileDecision = 'pending' | 'confirmed' | 'rejected';
+
 export interface DiscoveredProfile {
   id: string;
   platform: Platform;
@@ -254,7 +256,9 @@ export interface DiscoveredProfile {
   profile_url: string;
   display_name: string | null;
   ownership_status: OwnershipStatus;
-  confirmation_status: 'pending' | 'confirmed' | 'rejected';
+  confirmation_status: ProfileDecision;
+  /** When the user confirmed or rejected it. */
+  confirmed_at: string | null;
   evidence: ProfileEvidence[];
   created_at: string;
 }

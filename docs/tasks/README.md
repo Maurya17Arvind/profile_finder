@@ -23,5 +23,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 15 | [OAuth framework and connected accounts](15-oauth-framework.md) | `feature/oauth-framework` | 3 — Official integrations | Done |
 | 16 | [YouTube Data API lookup](16-youtube-data-api.md) | `feature/youtube-api` | 3 — Official integrations | Done |
 | 17 | [Cross-link and reciprocal-link analysis](17-crosslink-analysis.md) | `feature/crosslink-analysis` | 3 — Official integrations | Done |
+| 18 | [User confirmation of results](18-profile-confirmation.md) | `feature/profile-confirmation` | 4 — Verification | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

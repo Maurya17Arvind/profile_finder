@@ -16,12 +16,15 @@ import {
   LucideRotateCw,
   LucideScanSearch,
   LucideTrash2,
+  LucideUndo2,
+  LucideUserCheck,
+  LucideUserX,
 } from '@lucide/angular';
 
 import { DiscoveredProfile, DiscoveryJobDetail, OwnershipStatus } from '../../core/models/api.models';
 import { PLATFORM_BY_ID } from '../../core/models/platforms';
 import { parseApiError } from '../../core/services/api-error';
-import { DiscoveryService } from '../../core/services/discovery.service';
+import { DiscoveryService, ProfileAction } from '../../core/services/discovery.service';
 import { Alert } from '../../shared/components/alert';
 import { confirmAction } from '../../shared/components/confirm-dialog';
 import { JOB_STATUS, OWNERSHIP, STEP_STATUS, displayHost, isActive, isStrongEvidence } from '../../shared/utils/jobs';
@@ -48,6 +51,9 @@ const OWNERSHIP_ORDER: OwnershipStatus[] = ['VERIFIED', 'USER_CONFIRMED', 'STRON
     LucideRotateCw,
     LucideScanSearch,
     LucideTrash2,
+    LucideUndo2,
+    LucideUserCheck,
+    LucideUserX,
   ],
   templateUrl: './job-detail.html',
 })
@@ -64,6 +70,12 @@ export class JobDetail implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly busy = signal(false);
+  /** Id of the profile whose confirm / reject / undo request is in flight. */
+  protected readonly deciding = signal<string | null>(null);
+  /** A failed review decision, shown on the profile it was about. */
+  protected readonly reviewError = signal<{ id: string; message: string } | null>(null);
+  /** Screen-reader announcement after a review decision. */
+  protected readonly announcement = signal('');
 
   protected readonly jobStatus = JOB_STATUS;
   protected readonly stepStatus = STEP_STATUS;
@@ -77,11 +89,15 @@ export class JobDetail implements OnInit {
     return j ? isActive(j.status) : false;
   });
   protected readonly sortedProfiles = computed(() =>
-    [...(this.profiles() ?? [])].sort(
+    (this.profiles() ?? []).filter((p) => p.confirmation_status !== 'rejected').sort(
       (a, b) =>
         OWNERSHIP_ORDER.indexOf(a.ownership_status) - OWNERSHIP_ORDER.indexOf(b.ownership_status) ||
         a.platform.localeCompare(b.platform),
     ),
+  );
+  /** Results the user marked as not theirs: kept (and undoable) but out of the main list. */
+  protected readonly rejectedProfiles = computed(() =>
+    (this.profiles() ?? []).filter((p) => p.confirmation_status === 'rejected'),
   );
   protected readonly unavailableSteps = computed(() => (this.job()?.steps ?? []).filter((s) => s.status === 'unavailable'));
 
@@ -129,6 +145,34 @@ export class JobDetail implements OnInit {
   private stopPolling(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+  }
+
+  protected name(p: DiscoveredProfile): string {
+    return p.display_name || p.username || p.profile_url;
+  }
+
+  protected decide(profile: DiscoveredProfile, action: ProfileAction): void {
+    if (this.deciding()) return;
+    this.deciding.set(profile.id);
+    this.reviewError.set(null);
+    this.discovery.decide(profile.id, action).subscribe({
+      next: (updated) => {
+        this.deciding.set(null);
+        this.profiles.update((list) => (list ?? []).map((p) => (p.id === updated.id ? updated : p)));
+        const name = this.name(profile);
+        this.announcement.set(
+          action === 'confirm'
+            ? `${name} confirmed as your account.`
+            : action === 'reject'
+              ? `${name} marked as not yours and moved to the end of the list.`
+              : `Review of ${name} undone.`,
+        );
+      },
+      error: (err) => {
+        this.deciding.set(null);
+        this.reviewError.set({ id: profile.id, message: parseApiError(err).message });
+      },
+    });
   }
 
   protected cancel(): void {

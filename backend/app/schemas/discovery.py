@@ -108,5 +108,6 @@ class ProfileOut(BaseModel):
     display_name: str | None
     ownership_status: OwnershipStatus
     confirmation_status: ConfirmationStatus
+    confirmed_at: datetime | None = None  # when the user confirmed or rejected it
     evidence: list[EvidenceOut]
     created_at: datetime

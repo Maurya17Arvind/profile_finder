@@ -1,6 +1,6 @@
 # Development Status — ProfileFinder AI
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 Only features that are implemented **and** covered by passing tests are listed as completed.
 
@@ -23,13 +23,14 @@ Only features that are implemented **and** covered by passing tests are listed a
 - [x] Task 15 — OAuth framework: YouTube and LinkedIn official sign-in (PKCE, sealed single-use state, browser-bound cookie, encrypted tokens), Integrations page, connected accounts as VERIFIED discovery evidence (167 backend + 25 frontend tests, browser E2E 1280/390 px; not yet tested with approved provider credentials)
 - [x] Task 16 — YouTube Data API v3: channel lookup by handle with an API key; status becomes available only after a live health check (hourly + before jobs); handle matches stay UNCONFIRMED; key sent in a header only (183 backend tests, live invalid-key check against Google; not yet tested with an approved key)
 - [x] Task 17 — Cross-link analysis: one profile per account (aliases, e.g. YouTube channel id + handle), reciprocal website links as strong evidence, one-way back-links as supporting only; UI separates proof from supporting evidence (197 backend + 26 frontend tests, live check on Docker with python.org)
+- [x] Task 18 — User confirmation: confirm / reject / undo each result after the discovery finishes, evidence category kept on undo, audited and in recent activity, rejected results kept in a separate undoable list (204 backend + 29 frontend tests, live check on Docker 1280/390 px)
 
 ## In progress
-- Phase 2 — AI engine is complete; Phase 3 (official API integrations, OAuth) not started
+- Phase 3 code is complete; live checks wait for approved credentials (YouTube API key, Google and LinkedIn OAuth clients). LinkedIn profile lookup needs partner approval.
+- Phase 4 — verification: evidence engine, verification, user confirmation and duplicate merging are done.
 
 ## Pending (by phase)
-- **Phase 3:** YouTube API, LinkedIn (subject to approval), OAuth framework, cross-link discovery.
-- **Phase 4:** Evidence engine, verification, user confirmation, duplicate removal.
+- **Phase 3:** live tests with approved credentials; LinkedIn profile lookup (subject to partner approval).
 - **Phase 5:** Results dashboard, PDF reports, e-mail notifications, history.
 - **Phase 6:** Subscriptions, billing, admin dashboard, usage tracking.
 - **Phase 7:** Security/performance testing, deployment, CI/CD, monitoring.
