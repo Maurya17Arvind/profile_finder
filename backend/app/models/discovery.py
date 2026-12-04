@@ -103,6 +103,8 @@ class ConnectedAccount(UUIDPrimaryKey, Timestamps, Base):
     refresh_token_encrypted: Mapped[str | None] = mapped_column(Text)
     token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     scopes: Mapped[list] = mapped_column(JSONType, default=list, nullable=False)
+    # Outbound links the owner publishes on this account (e.g. in a channel description).
+    links: Mapped[list] = mapped_column(JSONType, default=list, nullable=False, server_default="[]")
     status: Mapped[ConnectedAccountStatus] = mapped_column(
         str_enum(ConnectedAccountStatus), default=ConnectedAccountStatus.ACTIVE, nullable=False
     )

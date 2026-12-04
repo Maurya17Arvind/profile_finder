@@ -97,12 +97,25 @@ class FoundProfile:
 
 
 @dataclass(frozen=True)
+class ConnectedIdentity:
+    """An account the user connected through official sign-in (no tokens)."""
+
+    platform: Platform
+    username: str | None
+    display_name: str | None
+    profile_url: str | None
+    links: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class LookupRequest:
     subject_name: str
     usernames: tuple[str, ...]
     website_url: str | None
     # Platforms the job may report on: the user's selection, already checked against consent.
     platforms: frozenset[Platform]
+    # The user's active connected accounts on those platforms.
+    connected: tuple[ConnectedIdentity, ...] = ()
 
 
 @dataclass

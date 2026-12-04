@@ -269,4 +269,29 @@ export interface Integration {
   supports_public_lookup: boolean;
   link_detection: boolean;
   docs_url: string | null;
+  /** Official sign-in is configured for this platform. */
+  connect_available: boolean;
+  /** Exactly what connecting reads, shown before the user connects. */
+  connect_reads: string | null;
+  connect_note: string | null;
+}
+
+export type ConnectedAccountStatus = 'active' | 'expired' | 'revoked' | 'disconnected';
+
+/** An account connected through official sign-in. Tokens never leave the server. */
+export interface ConnectedAccount {
+  id: string;
+  platform: Platform;
+  username: string | null;
+  display_name: string | null;
+  profile_url: string | null;
+  links: string[];
+  scopes: string[];
+  status: ConnectedAccountStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConnectStart {
+  authorization_url: string;
 }

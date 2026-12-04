@@ -66,6 +66,8 @@ USER_FACING_ACTIONS = (
     "consent.revoked",
     "privacy.deletion_requested",
     "privacy.deletion_processed",
+    "oauth.account_connected",
+    "oauth.account_disconnected",
 )
 
 

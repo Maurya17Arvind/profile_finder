@@ -154,7 +154,7 @@ class Orchestrator:
         if not self._checkpoint(db, job, user):
             return
         steps = self.discovery.plan(job)
-        request = self.discovery.request_for(job)
+        request = self.discovery.request_for(db, job)
         retry_after: list[float | None] = []
 
         kwargs = {"sleep": self.sleep} if self.sleep else {}

@@ -50,9 +50,11 @@ class PlatformIntegrationAgent:
         self.sleep = sleep
 
     def _throttle(self, adapter: PlatformAdapter) -> None:
-        if not self.settings.rate_limit_enabled:
+        # Local sources (the user's connected accounts) have no platform and make no outbound calls.
+        platform = getattr(adapter, "platform", None)
+        if platform is None or not self.settings.rate_limit_enabled:
             return
-        allowed, retry_after = get_limiter().hit(f"outbound:{adapter.platform.value}", OUTBOUND_PER_MINUTE, 60)
+        allowed, retry_after = get_limiter().hit(f"outbound:{platform.value}", OUTBOUND_PER_MINUTE, 60)
         if not allowed:
             raise TransientAdapterError(
                 f"{adapter.display_name} is busy; trying again shortly", code="rate_limited", retry_after=retry_after
@@ -78,7 +80,7 @@ class PlatformIntegrationAgent:
                     continue
                 break
             except Exception:  # noqa: BLE001 — never let one adapter's bug break the job
-                logger.exception("Adapter %s crashed", adapter.platform)
+                logger.exception("Source %s crashed", adapter.display_name)
                 return StepOutcome(FAILED, message="An unexpected error occurred while checking this source.")
         assert last is not None  # noqa: S101 — the loop only breaks after a transient error
         return StepOutcome(RETRYING, message=last.message, retry_after=last.retry_after)

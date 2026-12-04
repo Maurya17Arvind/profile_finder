@@ -85,7 +85,7 @@ export class Sidebar {
     { label: 'Consent', path: '/app/consent', icon: LucideShieldCheck },
     { label: 'Discovery', path: '/app/discovery', icon: LucideScanSearch },
     { label: 'Reports', path: '/app/reports', icon: LucideFileText, soon: true },
-    { label: 'Integrations', path: '/app/integrations', icon: LucidePlug, soon: true },
+    { label: 'Integrations', path: '/app/integrations', icon: LucidePlug },
     { label: 'Subscription', path: '/app/subscription', icon: LucideCreditCard, soon: true },
     { label: 'Team', path: '/app/team', icon: LucideUsers, soon: true },
     { label: 'Settings', path: '/app/settings', icon: LucideSettings },

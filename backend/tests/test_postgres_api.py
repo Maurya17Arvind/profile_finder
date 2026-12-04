@@ -223,3 +223,30 @@ def test_discovery_worker_on_postgres(pg_client, monkeypatch):
     _, other = _new_user(pg_client)
     assert pg_client.get(f"/api/v1/profiles/{job['id']}", headers=other).status_code == 404
     assert pg_client.delete(f"/api/v1/discovery/{job['id']}", headers=headers).status_code == 200
+
+
+def test_oauth_connect_on_postgres(pg_client, monkeypatch):
+    """The callback is unauthenticated: it must scope itself to the user from the state
+    and write the connected account under the restricted RLS role."""
+    from urllib.parse import parse_qs, urlsplit
+
+    import httpx
+
+    from app.core.config import get_settings
+    from app.services import oauth_service
+    from tests.test_oauth import FakeProviders
+
+    fake = FakeProviders()
+    settings = get_settings()
+    monkeypatch.setattr(settings, "google_client_id", "g")
+    monkeypatch.setattr(settings, "google_client_secret", "s")
+    monkeypatch.setattr(oauth_service, "http_client", lambda: httpx.Client(transport=httpx.MockTransport(fake.handler)))
+
+    _, headers = _new_user(pg_client)
+    url = pg_client.post("/api/v1/oauth/youtube/connect", headers=headers).json()["authorization_url"]
+    state = parse_qs(urlsplit(url).query)["state"][0]
+    res = pg_client.get("/api/v1/oauth/youtube/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert res.headers["location"].endswith("connected=youtube"), res.headers["location"]
+    accounts = pg_client.get("/api/v1/oauth/accounts", headers=headers).json()
+    assert [a["username"] for a in accounts] == ["@JaneVlogs"]
+    assert pg_client.delete("/api/v1/oauth/youtube/disconnect", headers=headers).status_code == 200

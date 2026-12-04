@@ -30,6 +30,7 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _reset_db():
+    from app.core import once
     from app.core.rate_limit import get_limiter
     from app.services import email as mailer
 
@@ -37,6 +38,7 @@ def _reset_db():
     Base.metadata.create_all(engine)
     mailer.outbox.clear()
     get_limiter().reset()
+    once.reset()
     yield
 
 

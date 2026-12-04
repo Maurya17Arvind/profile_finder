@@ -15,3 +15,8 @@ class IntegrationOut(BaseModel):
     # True when links to this platform on the user's own website are recognised.
     link_detection: bool
     docs_url: str | None
+    # True when users can connect their own account through the platform's official sign-in.
+    connect_available: bool = False
+    # What connecting reads, and any limitation, when connecting is offered.
+    connect_reads: str | None = None
+    connect_note: str | None = None
