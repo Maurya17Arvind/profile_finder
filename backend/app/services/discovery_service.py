@@ -10,15 +10,14 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.agents.discovery_agent import DiscoveryAgent
+from app.agents.discovery_agent import ACCOUNTS_STEP, DiscoveryAgent, active_accounts
 from app.agents.orchestrator import add_event
 from app.core.config import get_settings
 from app.core.errors import AppError, ConflictError, NotFoundError
-from app.integrations import get_adapter
 from app.integrations.base import AdapterError
 from app.integrations.safe_http import SafeFetcher
 from app.models import DiscoveredProfile, DiscoveryJob, User
-from app.models.enums import EventLevel, JobStatus, Platform
+from app.models.enums import EventLevel, JobStatus
 from app.schemas.discovery import DiscoveryCreate, JobDetail, JobEventOut, JobStep, JobSummary
 from app.services import consent_service, dashboard_service
 from app.services.audit import record_audit
@@ -94,7 +93,8 @@ def create_job(
         usernames=body.usernames,
         website_url=body.website_url,
         platforms=platforms,
-        progress={},
+        # Connected accounts become the first step when the user has any on these platforms.
+        progress={ACCOUNTS_STEP: {"status": "pending"}} if active_accounts(db, user.id, platforms) else {},
         idempotency_key=body.idempotency_key,
     )
     db.add(job)
@@ -175,7 +175,7 @@ def steps_for(job: DiscoveryJob) -> list[JobStep]:
         steps.append(
             JobStep(
                 key=key,
-                label=get_adapter(Platform(key)).display_name,
+                label=DiscoveryAgent().label_for(key),
                 status=entry.get("status", "pending"),
                 found=entry.get("found", 0),
                 message=entry.get("message"),

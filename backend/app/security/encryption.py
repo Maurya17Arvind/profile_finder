@@ -7,6 +7,8 @@ rotation: the first key encrypts, all keys are tried for decryption.
 
 import base64
 import hashlib
+import json
+import time
 from functools import lru_cache
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
@@ -39,3 +41,16 @@ def decrypt(ciphertext: str) -> str:
         return _cipher().decrypt(ciphertext.encode()).decode()
     except InvalidToken as exc:
         raise DecryptionError("Unable to decrypt value") from exc
+
+
+def seal(data: dict) -> str:
+    """Encrypt and authenticate a small JSON payload (opaque, URL-safe, timestamped)."""
+    return _cipher().encrypt(json.dumps(data, separators=(",", ":")).encode()).decode()
+
+
+def unseal(token: str, max_age_seconds: int) -> dict:
+    """Inverse of ``seal``. Raises ``DecryptionError`` if tampered with, malformed or older than ``max_age_seconds``."""
+    try:
+        return json.loads(_cipher().decrypt_at_time(token.encode(), max_age_seconds, int(time.time())))
+    except (InvalidToken, ValueError) as exc:
+        raise DecryptionError("Invalid or expired value") from exc

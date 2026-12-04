@@ -15,3 +15,5 @@
 - `lookup_available`: true only when the platform's official API can be used right now.
 - `link_detection`: links to this platform on the user's own website are recognised (no platform access needed).
 - The `website` entry describes the user-website source and is always available.
+- `connect_available`: the platform's official sign-in is configured (approved client credentials are set). Only then is a **Connect** button shown. See [oauth.md](oauth.md).
+- `connect_reads`: exactly what connecting reads, shown to the user before they connect. `connect_note`: any limitation, e.g. LinkedIn does not share a profile address.

@@ -8,6 +8,8 @@ import {
   LucideMail,
   LucideMonitorSmartphone,
   LucidePencil,
+  LucidePlug,
+  LucideUnplug,
   LucideScanSearch,
   LucideMailCheck,
   LucideShieldCheck,
@@ -46,6 +48,8 @@ const ACTIVITY: Record<string, ActivityMeta> = {
   'discovery.job_cancelled': { label: 'Discovery stopped', icon: LucideCircleStop, tone: 'neutral' },
   'discovery.job_deleted': { label: 'Discovery deleted', icon: LucideTrash, tone: 'neutral' },
   'consent.revoked': { label: 'Discovery consent revoked', icon: LucideShieldOff, tone: 'neutral' },
+  'oauth.account_connected': { label: 'Account connected', icon: LucidePlug, tone: 'good' },
+  'oauth.account_disconnected': { label: 'Account disconnected', icon: LucideUnplug, tone: 'neutral' },
   'privacy.deletion_requested': { label: 'Data deletion requested', icon: LucideTrash, tone: 'neutral' },
   'privacy.deletion_processed': { label: 'Data deletion completed', icon: LucideTrash, tone: 'neutral' },
 };

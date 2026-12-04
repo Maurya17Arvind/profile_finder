@@ -60,6 +60,17 @@ class Settings(BaseSettings):
     # Queued jobs not picked up within this many seconds are dispatched again by the sweeper.
     discovery_requeue_after_seconds: int = 120
 
+    # --- OAuth (connected accounts) ---------------------------------------------
+    # Public base URL the provider redirects back to (``/api/v1/oauth/{platform}/callback`` is
+    # appended). Defaults to FRONTEND_URL, which serves the API through its reverse proxy.
+    oauth_redirect_base_url: str = ""
+    # Google OAuth client (YouTube, read-only scope). Empty = connecting YouTube is not offered.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    # LinkedIn "Sign In with LinkedIn using OpenID Connect" product.
+    linkedin_client_id: str = ""
+    linkedin_client_secret: str = ""
+
     # --- Background workers ------------------------------------------------------
     # Runs tasks in-process instead of via Redis. Tests only.
     celery_task_always_eager: bool = False

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.integrations import all_adapters
 from app.integrations.base import PlatformAdapter
+from app.integrations.oauth import get_provider
 from app.integrations.safe_http import BOT_TOKEN, SafeFetcher
 from app.models import PlatformIntegration
 from app.models.enums import Platform
@@ -27,6 +28,8 @@ def make_fetcher(settings: Settings | None = None) -> SafeFetcher:
 
 def describe(adapter: PlatformAdapter, settings: Settings) -> IntegrationOut:
     state = adapter.state(settings)
+    provider = get_provider(adapter.platform)
+    connectable = provider is not None and provider.credentials(settings) is not None
     return IntegrationOut(
         platform=adapter.platform,
         display_name=adapter.display_name,
@@ -38,6 +41,9 @@ def describe(adapter: PlatformAdapter, settings: Settings) -> IntegrationOut:
         # Links to this platform published on the user's own website are always recognised.
         link_detection=adapter.platform != Platform.WEBSITE,
         docs_url=adapter.docs_url,
+        connect_available=connectable,
+        connect_reads=provider.reads if connectable else None,
+        connect_note=provider.note if connectable else None,
     )
 
 

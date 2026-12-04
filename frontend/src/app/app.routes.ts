@@ -33,6 +33,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/discovery/discovery.routes').then((m) => m.DISCOVERY_ROUTES),
       },
       {
+        path: 'integrations',
+        loadComponent: () => import('./features/integrations/integrations').then((m) => m.Integrations),
+        title: 'Integrations · ProfileFinder AI',
+      },
+      {
         path: 'consent',
         loadChildren: () => import('./features/consent/consent.routes').then((m) => m.CONSENT_ROUTES),
       },
