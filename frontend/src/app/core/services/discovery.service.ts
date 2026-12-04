@@ -13,6 +13,8 @@ import {
 } from '../models/api.models';
 
 /** Discovery jobs, their results, and the real status of each platform integration. */
+export type ProfileAction = 'confirm' | 'reject' | 'undo';
+
 @Injectable({ providedIn: 'root' })
 export class DiscoveryService {
   private readonly http = inject(HttpClient);
@@ -41,6 +43,11 @@ export class DiscoveryService {
 
   profiles(jobId: string): Observable<DiscoveredProfile[]> {
     return this.http.get<DiscoveredProfile[]>(`${this.api}/profiles/${jobId}`);
+  }
+
+  /** Confirm a result is yours, mark it as not yours, or undo either. */
+  decide(profileId: string, action: ProfileAction): Observable<DiscoveredProfile> {
+    return this.http.post<DiscoveredProfile>(`${this.api}/profiles/${profileId}/${action}`, {});
   }
 
   integrations(): Observable<Integration[]> {

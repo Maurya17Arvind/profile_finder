@@ -17,7 +17,7 @@ from app.core.errors import AppError, ConflictError, NotFoundError
 from app.integrations.base import AdapterError
 from app.integrations.safe_http import SafeFetcher
 from app.models import DiscoveredProfile, DiscoveryJob, User
-from app.models.enums import EventLevel, JobStatus
+from app.models.enums import ConfirmationStatus, EventLevel, JobStatus, OwnershipStatus
 from app.schemas.discovery import DiscoveryCreate, JobDetail, JobEventOut, JobStep, JobSummary
 from app.services import consent_service, dashboard_service
 from app.services.audit import record_audit
@@ -209,6 +209,65 @@ def list_profiles(db: Session, user: User, job_id: uuid.UUID) -> list[Discovered
             .order_by(DiscoveredProfile.platform, DiscoveredProfile.created_at)
         )
     )
+
+
+# --------------------------------------------------------------------------- confirm / reject
+DECISIONS = {
+    ConfirmationStatus.CONFIRMED: "profile.confirmed",
+    ConfirmationStatus.REJECTED: "profile.rejected",
+    ConfirmationStatus.PENDING: "profile.decision_undone",
+}
+
+
+def _get_profile(db: Session, user: User, profile_id: uuid.UUID) -> DiscoveredProfile:
+    profile = db.get(DiscoveredProfile, profile_id)
+    if profile is None or profile.user_id != user.id:
+        raise NotFoundError("Profile not found", code="profile_not_found")
+    return profile
+
+
+def decide_profile(
+    db: Session,
+    user: User,
+    profile_id: uuid.UUID,
+    decision: ConfirmationStatus,
+    ip: str | None,
+    ua: str | None,
+) -> DiscoveredProfile:
+    """Record the user's own decision about a result: it is theirs (confirm), it is not (reject),
+    or undo either. Confirming makes the profile ``USER_CONFIRMED``; rejecting or undoing puts
+    back the category its evidence earned. Allowed only once the discovery has finished, so a
+    running verification step can never overwrite the decision."""
+    profile = _get_profile(db, user, profile_id)
+    job = db.get(DiscoveryJob, profile.job_id)
+    if job is None or job.status in ACTIVE_JOB_STATES:
+        raise ConflictError("Wait for the discovery to finish before reviewing its results", code="job_still_running")
+    if profile.confirmation_status == decision:
+        return profile
+
+    extra = dict(profile.extra or {})
+    if profile.ownership_status != OwnershipStatus.USER_CONFIRMED:
+        extra["evidence_status"] = profile.ownership_status.value  # what the evidence alone supports
+    if decision == ConfirmationStatus.CONFIRMED:
+        profile.ownership_status = OwnershipStatus.USER_CONFIRMED
+    else:
+        profile.ownership_status = OwnershipStatus(extra.get("evidence_status", OwnershipStatus.UNCONFIRMED.value))
+    profile.extra = extra
+    profile.confirmation_status = decision
+    profile.confirmed_at = None if decision == ConfirmationStatus.PENDING else _now()
+    record_audit(
+        db,
+        DECISIONS[decision],
+        actor_id=user.id,
+        resource_type="discovered_profile",
+        resource_id=profile.id,
+        ip=ip,
+        user_agent=ua,
+        details={"platform": profile.platform.value, "job_id": str(job.id)},
+    )
+    db.flush()
+    db.refresh(profile)
+    return profile
 
 
 # --------------------------------------------------------------------------- cancel / delete

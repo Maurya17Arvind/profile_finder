@@ -7,6 +7,7 @@ from app.api.deps import ClientInfo, client_info, get_current_user, require_veri
 from app.core.database import get_db
 from app.core.rate_limit import enforce
 from app.models import User
+from app.models.enums import ConfirmationStatus
 from app.schemas.auth import MessageResponse
 from app.schemas.discovery import DiscoveryCreate, JobDetail, JobSummary, ProfileOut
 from app.services import discovery_service
@@ -78,3 +79,41 @@ def delete_discovery(
 @profiles_router.get("/{job_id}", response_model=list[ProfileOut])
 def list_profiles(job_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return discovery_service.list_profiles(db, user, job_id)
+
+
+def _decide(profile_id: uuid.UUID, decision: ConfirmationStatus, user: User, db: Session, info: ClientInfo):
+    enforce(f"profiles:decide:{user.id}", 120)
+    return discovery_service.decide_profile(db, user, profile_id, decision, info.ip, info.user_agent)
+
+
+@profiles_router.post("/{profile_id}/confirm", response_model=ProfileOut)
+def confirm_profile(
+    profile_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    """Confirm that a result is your own account. It becomes ``USER_CONFIRMED``."""
+    return _decide(profile_id, ConfirmationStatus.CONFIRMED, user, db, info)
+
+
+@profiles_router.post("/{profile_id}/reject", response_model=ProfileOut)
+def reject_profile(
+    profile_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    """Mark a result as not yours. It is kept (marked rejected) so the decision can be undone."""
+    return _decide(profile_id, ConfirmationStatus.REJECTED, user, db, info)
+
+
+@profiles_router.post("/{profile_id}/undo", response_model=ProfileOut)
+def undo_profile_decision(
+    profile_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    info: ClientInfo = Depends(client_info),
+):
+    """Undo a confirmation or rejection: the result goes back to the category its evidence earned."""
+    return _decide(profile_id, ConfirmationStatus.PENDING, user, db, info)

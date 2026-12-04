@@ -51,12 +51,13 @@
       <section aria-labelledby="results-heading" class="min-w-0">
         <h2 id="results-heading" class="text-base font-semibold text-slate-900">
           Profiles found
-          <span class="ml-1 text-slate-500">({{ profiles()?.length ?? j.profiles_found }})</span>
+          <span class="ml-1 text-slate-500">({{ profiles() ? sortedProfiles().length : j.profiles_found }})</span>
         </h2>
+        <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
 
         @if (profiles() === null) {
           <div class="pf-card mt-3 h-40 animate-pulse" aria-busy="true"></div>
-        } @else if (sortedProfiles().length === 0) {
+        } @else if (sortedProfiles().length === 0 && rejectedProfiles().length === 0) {
           <div class="pf-card mt-3 flex flex-col items-center px-6 py-10 text-center">
             <span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">
               @if (active()) { <mat-spinner diameter="24" /> } @else { <svg lucideScanSearch class="h-6 w-6"></svg> }
@@ -123,9 +124,70 @@
                     </li>
                   }
                 </ul>
+                @if (!active()) {
+                  <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-100 pt-3">
+                    @if (p.confirmation_status === 'confirmed') {
+                      <p class="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-emerald-800">
+                        <svg lucideUserCheck class="h-4 w-4 shrink-0" aria-hidden="true"></svg>
+                        You confirmed this is your account{{ p.confirmed_at ? ' on ' + (p.confirmed_at | date: 'mediumDate') : '' }}.
+                      </p>
+                      <button mat-button type="button" [disabled]="deciding() === p.id" (click)="decide(p, 'undo')">
+                        <svg lucideUndo2 class="mr-1 inline h-4 w-4" aria-hidden="true"></svg> Undo
+                        <span class="sr-only">confirmation of {{ name(p) }}</span>
+                      </button>
+                    } @else {
+                      <p class="min-w-0 flex-1 text-sm text-slate-600">Is this your account?</p>
+                      <div class="flex gap-2">
+                        <button mat-stroked-button type="button" [disabled]="deciding() === p.id" (click)="decide(p, 'confirm')">
+                          <svg lucideUserCheck class="mr-1 inline h-4 w-4" aria-hidden="true"></svg> Yes, it’s mine
+                          <span class="sr-only">: {{ name(p) }}</span>
+                        </button>
+                        <button mat-button type="button" [disabled]="deciding() === p.id" (click)="decide(p, 'reject')">
+                          <svg lucideUserX class="mr-1 inline h-4 w-4" aria-hidden="true"></svg> Not mine
+                          <span class="sr-only">: {{ name(p) }}</span>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">You can confirm or reject results once the discovery finishes.</p>
+                }
+                @if (reviewError(); as re) {
+                  @if (re.id === p.id) { <div class="mt-3"><app-alert tone="error">{{ re.message }}</app-alert></div> }
+                }
               </li>
             }
           </ul>
+          @if (sortedProfiles().length === 0) {
+            <p class="pf-card mt-3 px-5 py-6 text-center text-sm text-slate-600">You marked every result as not yours.</p>
+          }
+          @if (rejectedProfiles().length) {
+            <section class="mt-6" aria-labelledby="rejected-heading">
+              <h3 id="rejected-heading" class="text-sm font-semibold text-slate-700">
+                Not yours <span class="text-slate-500">({{ rejectedProfiles().length }})</span>
+              </h3>
+              <p class="mt-0.5 text-xs text-slate-500">Kept here so you can change your mind.</p>
+              <ul class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50">
+                @for (p of rejectedProfiles(); track p.id) {
+                  <li class="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-sm text-slate-700">
+                        <span class="text-slate-500">{{ platform[p.platform]?.label ?? p.platform }} ·</span> {{ name(p) }}
+                      </p>
+                      <p class="truncate text-xs text-slate-500">{{ p.profile_url }}</p>
+                    </div>
+                    <button mat-button type="button" [disabled]="deciding() === p.id" (click)="decide(p, 'undo')">
+                      <svg lucideUndo2 class="mr-1 inline h-4 w-4" aria-hidden="true"></svg> Undo
+                      <span class="sr-only">rejection of {{ name(p) }}</span>
+                    </button>
+                    @if (reviewError(); as re) {
+                      @if (re.id === p.id) { <div class="w-full"><app-alert tone="error">{{ re.message }}</app-alert></div> }
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         }
       </section>
 

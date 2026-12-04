@@ -17,7 +17,10 @@ import {
   LucideShieldX,
   LucideTrash,
   LucideTriangleExclamationPoint,
+  LucideUndo2,
+  LucideUserCheck,
   LucideUserPlus,
+  LucideUserX,
 } from '@lucide/angular';
 
 export interface ActivityMeta {
@@ -48,6 +51,9 @@ const ACTIVITY: Record<string, ActivityMeta> = {
   'discovery.job_cancelled': { label: 'Discovery stopped', icon: LucideCircleStop, tone: 'neutral' },
   'discovery.job_deleted': { label: 'Discovery deleted', icon: LucideTrash, tone: 'neutral' },
   'consent.revoked': { label: 'Discovery consent revoked', icon: LucideShieldOff, tone: 'neutral' },
+  'profile.confirmed': { label: 'Profile confirmed as yours', icon: LucideUserCheck, tone: 'good' },
+  'profile.rejected': { label: 'Profile marked as not yours', icon: LucideUserX, tone: 'neutral' },
+  'profile.decision_undone': { label: 'Profile review undone', icon: LucideUndo2, tone: 'neutral' },
   'oauth.account_connected': { label: 'Account connected', icon: LucidePlug, tone: 'good' },
   'oauth.account_disconnected': { label: 'Account disconnected', icon: LucideUnplug, tone: 'neutral' },
   'privacy.deletion_requested': { label: 'Data deletion requested', icon: LucideTrash, tone: 'neutral' },
