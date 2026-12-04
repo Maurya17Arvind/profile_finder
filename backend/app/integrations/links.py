@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import urldefrag, urljoin
@@ -52,3 +53,12 @@ def extract_links(html: str, base_url: str) -> list[PageLink]:
     except Exception:  # noqa: BLE001 — malformed HTML: keep whatever was parsed
         logger.info("Stopped parsing malformed HTML from %s", base_url)
     return [PageLink(url, rel_me) for url, rel_me in parser.links.items()]
+
+
+_URL = re.compile(r"https?://[^\s<>\"')\]]+")
+
+
+def urls_in(text: str | None, limit: int = 50) -> tuple[str, ...]:
+    """Plain-text URLs (e.g. in a channel description), de-duplicated, in order."""
+    found = [m.group(0).rstrip(".,;:!?") for m in _URL.finditer(text or "")]
+    return tuple(dict.fromkeys(found))[:limit]

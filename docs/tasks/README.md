@@ -21,5 +21,6 @@ Every development task is done on its own git branch, documented here, and merge
 | 13 | [Agent orchestrator, Celery and discovery API](13-discovery-engine.md) | `feature/discovery-engine` | 2 — AI engine | Done |
 | 14 | [Discovery UI](14-discovery-ui.md) | `feature/discovery-ui` | 2 — AI engine | Done |
 | 15 | [OAuth framework and connected accounts](15-oauth-framework.md) | `feature/oauth-framework` | 3 — Official integrations | Done |
+| 16 | [YouTube Data API lookup](16-youtube-data-api.md) | `feature/youtube-api` | 3 — Official integrations | Done |
 
 Branch naming: `feature/<name>` for features, `chore/<name>` for tooling/infra, `fix/<name>` for fixes.

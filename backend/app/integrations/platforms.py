@@ -1,9 +1,8 @@
 """Adapters for the supported social platforms.
 
-None of these platforms offers an approved public "find this person" API, so every
-adapter reports its actual access requirement. Lookups through official APIs (YouTube Data
-API, OAuth sign-in) arrive in Phase 3 and will flip the status only once they have been
-tested with approved credentials.
+None of these platforms offers an approved public "find this person" API, so these
+adapters report their actual access requirement. YouTube, which has an official channel API,
+lives in ``youtube.py``.
 
 Profile-URL recognition works without any platform access: it only classifies links the
 user has published on sources they control, such as their own website.
@@ -193,42 +192,6 @@ class TikTokAdapter(_StatusOnlyAdapter):
         if not m or len(parsed[1]) > 1:
             return None
         return ProfileRef(self.platform, m.group(1), f"https://www.tiktok.com/@{m.group(1).lower()}")
-
-
-# --------------------------------------------------------------------------- YouTube
-@register
-class YouTubeAdapter(_StatusOnlyAdapter):
-    platform = Platform.YOUTUBE
-    display_name = "YouTube"
-    docs_url = "https://developers.google.com/youtube/v3"
-    supports_oauth = True
-    supports_public_lookup = True
-    status = IntegrationStatus.NOT_CONFIGURED
-    reason = (
-        "Channel lookup will use the official YouTube Data API v3. It needs an API key and is not set up yet "
-        "(planned for Phase 3)."
-    )
-    hosts = ("youtube.com",)
-    _handle = re.compile(r"^@([A-Za-z0-9._\-]{3,30})$")
-    _channel = re.compile(r"^UC[A-Za-z0-9_\-]{22}$")
-    _legacy = re.compile(r"^[A-Za-z0-9._\-]{1,100}$")
-
-    def match_profile_url(self, url: str) -> ProfileRef | None:
-        parsed = _split(url)
-        if not parsed or not self._host_ok(parsed[0]) or not parsed[1]:
-            return None
-        segments = parsed[1]
-        m = self._handle.match(segments[0])
-        if m:
-            return ProfileRef(self.platform, "@" + m.group(1), f"https://www.youtube.com/@{m.group(1).lower()}")
-        if len(segments) < 2:
-            return None
-        kind, value = segments[0].lower(), segments[1]
-        if kind == "channel" and self._channel.match(value):
-            return ProfileRef(self.platform, value, f"https://www.youtube.com/channel/{value}")
-        if kind in ("c", "user") and self._legacy.match(value):
-            return ProfileRef(self.platform, value, f"https://www.youtube.com/{kind}/{value.lower()}")
-        return None
 
 
 # --------------------------------------------------------------------------- X

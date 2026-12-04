@@ -32,6 +32,7 @@ from app.main import app  # noqa: E402
 def _reset_db():
     from app.core import once
     from app.core.rate_limit import get_limiter
+    from app.integrations import health
     from app.services import email as mailer
 
     Base.metadata.drop_all(engine)
@@ -39,6 +40,7 @@ def _reset_db():
     mailer.outbox.clear()
     get_limiter().reset()
     once.reset()
+    health.reset()
     yield
 
 

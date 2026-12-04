@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -15,6 +16,8 @@ from app.integrations.safe_http import BOT_TOKEN, SafeFetcher
 from app.models import PlatformIntegration
 from app.models.enums import Platform
 from app.schemas.integration import IntegrationOut
+
+logger = logging.getLogger("profilefinder.integrations")
 
 
 def make_fetcher(settings: Settings | None = None) -> SafeFetcher:
@@ -54,8 +57,14 @@ def list_integrations(settings: Settings | None = None) -> list[IntegrationOut]:
 
 
 def sync_integrations(db: Session, settings: Settings | None = None) -> int:
-    """Mirror adapter status into ``platform_integrations`` (read by the admin dashboard)."""
+    """Re-check every adapter that has credentials, then mirror the status into
+    ``platform_integrations`` (read by the admin dashboard). Runs hourly in the scheduler."""
     settings = settings or get_settings()
+    for adapter in all_adapters():
+        try:
+            adapter.check_health(settings)
+        except Exception:  # noqa: BLE001 — one platform's check must not stop the others
+            logger.exception("Health check for %s failed", adapter.display_name)
     rows = {row.platform: row for row in db.scalars(select(PlatformIntegration))}
     now = datetime.now(UTC)
     for info in list_integrations(settings):

@@ -3,17 +3,15 @@ decorating it with ``@register_provider``."""
 
 from __future__ import annotations
 
-import re
-
 import httpx
 
 from app.core.config import Settings
+from app.integrations.links import urls_in
 from app.integrations.oauth.base import OAuthError, OAuthIdentity, OAuthProvider, TokenSet, get_json
 from app.integrations.registry import get_adapter
 from app.models.enums import Platform
 
 _PROVIDERS: dict[Platform, OAuthProvider] = {}
-_URL = re.compile(r"https?://[^\s<>\"')\]]+")
 
 
 def register_provider(cls: type[OAuthProvider]) -> type[OAuthProvider]:
@@ -27,11 +25,6 @@ def get_provider(platform: Platform) -> OAuthProvider | None:
 
 def all_providers() -> list[OAuthProvider]:
     return list(_PROVIDERS.values())
-
-
-def urls_in(text: str | None, limit: int = 50) -> tuple[str, ...]:
-    found = [m.group(0).rstrip(".,;:!?") for m in _URL.finditer(text or "")]
-    return tuple(dict.fromkeys(found))[:limit]
 
 
 @register_provider

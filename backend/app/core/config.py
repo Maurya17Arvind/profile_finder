@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     # Queued jobs not picked up within this many seconds are dispatched again by the sweeper.
     discovery_requeue_after_seconds: int = 120
 
+    # --- YouTube Data API v3 (API key, public channel data) ------------------------
+    # Empty = YouTube lookup is not configured. Restrict the key to the YouTube Data API.
+    youtube_api_key: str = ""
+    youtube_api_timeout_seconds: float = 10.0
+
     # --- OAuth (connected accounts) ---------------------------------------------
     # Public base URL the provider redirects back to (``/api/v1/oauth/{platform}/callback`` is
     # appended). Defaults to FRONTEND_URL, which serves the API through its reverse proxy.

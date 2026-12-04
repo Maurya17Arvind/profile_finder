@@ -137,6 +137,14 @@ class PlatformAdapter(ABC):
     def state(self, settings: Settings) -> IntegrationState:
         """The adapter's real status. Never report AVAILABLE without working, approved access."""
 
+    def check_health(self, settings: Settings):  # noqa: ARG002
+        """Make one real request with the configured credentials and record the result.
+        Returns the ``HealthRecord``, or ``None`` when there is nothing to check."""
+        return None
+
+    def prepare(self, settings: Settings) -> None:  # noqa: B027 — optional hook
+        """Called by the worker before a lookup, e.g. to re-check stale credentials."""
+
     def match_profile_url(self, url: str) -> ProfileRef | None:  # noqa: ARG002
         """Return the canonical profile reference if ``url`` is a profile on this platform."""
         return None
